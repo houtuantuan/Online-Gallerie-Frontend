@@ -1,10 +1,10 @@
 import './App.css'
 import Overview from './components/Overview'
 import Header from './components/Header.js'
-import { ThemeProvider, createTheme } from '@mui/material/styles'
+import { ThemeProvider } from '@mui/material/styles'
 import theme from './muiutils/themes'
 import CanvasComp from './components/canvasComponents/CanvasInterface'
-import { Routes, Route } from 'react-router-dom'
+import { Navigate, Routes, Route } from 'react-router-dom'
 
 import StickyFooter from './components/Footer'
 import HomePage from './components/HomePage'
@@ -15,42 +15,14 @@ import Loading from './components/loginComps/Loading'
 import SignUp from './components/loginComps/SignUp'
 import SignIn from './components/loginComps/SignIn'
 import Profile from './components/Profile'
-import { useState, useEffect } from 'react'
-import { toast, ToastContainer } from 'react-toastify'
-import { getUser } from './utils/authUtils'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
+import { useSession } from './utils/useSession'
 
 function App () {
-  const [token, setToken] = useState(localStorage.getItem('token'))
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [user, setUser] = useState(null)
-  const [loadingAuthRequest, setLoadingAuthRequest] = useState(false)
-
-  useEffect(() => {
-    const validateToken = async () => {
-      try {
-        setLoadingAuthRequest(true)
-        const { data, error } = await getUser(token)
-        if (error) throw error
-        setUser(data)
-        setIsAuthenticated(true)
-        setLoadingAuthRequest(false)
-      } catch (error) {
-        localStorage.removeItem('token')
-        setToken(null)
-        setLoadingAuthRequest(false)
-        toast.error(error.message)
-      }
-    }
-    token && validateToken()
-  }, [token])
-
-  const logOut = () => {
-    localStorage.removeItem('token')
-    setToken(null)
-    setUser(null)
-    setIsAuthenticated(false)
-  }
-  console.log(isAuthenticated)
+  const {
+    token, user, isAuthenticated, loadingAuthRequest, startSession, logOut, removeAccount
+  } = useSession()
 
   return (
     <div className='App'>
@@ -93,10 +65,8 @@ function App () {
             element={
               <SignUp
                 isAuthenticated={isAuthenticated}
-                setIsAuthenticated={setIsAuthenticated}
-                setToken={setToken}
+                startSession={startSession}
                 loadingAuthRequest={loadingAuthRequest}
-                setLoadingAuthRequest={setLoadingAuthRequest}
               />
             }
             theme={theme}
@@ -106,10 +76,8 @@ function App () {
             element={
               <SignIn
                 isAuthenticated={isAuthenticated}
-                setIsAuthenticated={setIsAuthenticated}
-                setToken={setToken}
+                startSession={startSession}
                 loadingAuthRequest={loadingAuthRequest}
-                setLoadingAuthRequest={setLoadingAuthRequest}
               />
             }
             theme={theme}
@@ -117,10 +85,17 @@ function App () {
           <Route
             path='/profile'
             element={
-              <Profile token={token} setIsAuthenticated={setIsAuthenticated} />
+              loadingAuthRequest ? (
+                <Loading />
+              ) : isAuthenticated ? (
+                <Profile key={token} token={token} user={user} removeAccount={removeAccount} />
+              ) : (
+                <Navigate to='/signin' replace />
+              )
             }
           ></Route>
         </Routes>
+        <ToastContainer />
         <p />
         <StickyFooter></StickyFooter>
       </ThemeProvider>

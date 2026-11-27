@@ -8,15 +8,12 @@ import Avatar from '@mui/material/Avatar'
 import Button from '@mui/material/Button'
 import CssBaseline from '@mui/material/CssBaseline'
 import TextField from '@mui/material/TextField'
-import Checkbox from '@mui/material/Checkbox'
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined'
 
 const SignUp = ({
   isAuthenticated,
-  setToken,
-  setIsAuthenticated,
-  loadingAuthRequest,
-  setLoadingAuthRequest
+  startSession,
+  loadingAuthRequest
 }) => {
   const [{ firstName, lastName, email, password }, setFormState] = useState({
     firstName: '',
@@ -25,33 +22,34 @@ const SignUp = ({
     password: ''
   })
 
+  const [submitting, setSubmitting] = useState(false)
+
   const handleChange = e =>
     setFormState(prev => ({ ...prev, [e.target.id]: e.target.value }))
 
   const handleSubmit = async e => {
+    e.preventDefault()
+    if (submitting) return
+
     try {
-      e.preventDefault()
       if (!firstName || !lastName || !email || !password)
         throw new Error('First and last name, email and password are required')
-      setLoadingAuthRequest(true)
-      const { data, error } = await registerUser({
+      setSubmitting(true)
+      const { token } = await registerUser({
         firstName,
         lastName,
         email,
         password
       })
-      if (error) throw error
-      setToken(data.token)
-      setIsAuthenticated(true)
-      setLoadingAuthRequest(false)
-      localStorage.setItem('token', data.token)
+      startSession(token)
     } catch (error) {
-      setLoadingAuthRequest(false)
       toast.error(error.message)
+    } finally {
+      setSubmitting(false)
     }
   }
 
-  if (loadingAuthRequest) return <Loading />
+  if (loadingAuthRequest || submitting) return <Loading />
   if (isAuthenticated) return <Navigate to='/' />
   return (
     <>

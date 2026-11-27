@@ -1,102 +1,60 @@
-import { Typography } from '@mui/material'
-import React from 'react'
-import { useState, useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { Alert, Typography } from '@mui/material'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import Avatar from '@mui/material/Avatar'
 import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
 import Box from '@mui/material/Box'
-import { Outlet, Link, NavLink } from 'react-router-dom'
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs'
 import 'react-tabs/style/react-tabs.css'
-import Table from '@mui/material/Table'
-import TableBody from '@mui/material/TableBody'
-import TableCell from '@mui/material/TableCell'
-import TableContainer from '@mui/material/TableContainer'
-import TableHead from '@mui/material/TableHead'
-import TableRow from '@mui/material/TableRow'
-import Paper from '@mui/material/Paper'
 import List from '@mui/material/List'
-import DeleteSweepIcon from '@mui/icons-material/DeleteSweep'
 import Button from '@mui/material/Button'
-import { useNavigate } from 'react-router-dom'
 import Dialog from '@mui/material/Dialog'
 import DialogActions from '@mui/material/DialogActions'
 import DialogContent from '@mui/material/DialogContent'
 import DialogContentText from '@mui/material/DialogContentText'
 import DialogTitle from '@mui/material/DialogTitle'
+import { apiRequest } from '../utils/apiRequest'
 
-export default function Profile ({ token, setIsAuthenticated }) {
+export default function Profile ({ token, user, removeAccount }) {
   const [favorites, setFavorites] = useState([])
-  const [userInfo, setUserInfo] = useState()
+  const [favoritesError, setFavoritesError] = useState('')
   const [open, setOpen] = useState(false)
-
-  const handleClickOpen = () => {
-    setOpen(true)
-  }
-  const handleClose = () => {
-    setOpen(false)
-  }
-
-  const fetchFavorite = async () => {
-    try {
-      const getData = await fetch(
-        `${process.env.REACT_APP_BLOG_API}/users/like`,
-        {
-          method: 'GET',
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      )
-      const parseData = await getData.json()
-      setFavorites(parseData)
-    } catch (error) {
-      // console.log(error.message)
-    }
-  }
-
-  const fetchUserInfo = async () => {
-    try {
-      const getData = await fetch(`${process.env.REACT_APP_BLOG_API}/auth/me`, {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      })
-      const parseData = await getData.json()
-      setUserInfo(parseData)
-      console.log(parseData)
-    } catch (error) {
-      console.log(error.message)
-    }
-  }
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+  const navigate = useNavigate()
 
   useEffect(() => {
-    fetchFavorite()
-    fetchUserInfo()
-  }, [])
+    const controller = new AbortController()
+    apiRequest('/users/like', { token, signal: controller.signal })
+      .then(items => {
+        if (!controller.signal.aborted) setFavorites(items)
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) setFavoritesError(error.message)
+      })
+    return () => controller.abort()
+  }, [token])
 
-  const navigate = useNavigate()
+  const handleClickOpen = () => {
+    setDeleteError('')
+    setOpen(true)
+  }
+
+  const handleClose = () => {
+    if (!deleting) setOpen(false)
+  }
+
   const deleteUser = async () => {
+    if (deleting) return
+    setDeleting(true)
+    setDeleteError('')
     try {
-      const response = await fetch(
-        `${process.env.REACT_APP_BLOG_API}/auth/me`,
-        {
-          method: 'DELETE',
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
-        }
-      )
-      setOpen(false)
-      setIsAuthenticated(false)
-      localStorage.removeItem('token')
-      navigate('/')
-
-      return
+      if (await removeAccount()) navigate('/', { replace: true })
     } catch (error) {
-      console.log(error.message)
+      setDeleteError(error.message)
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -126,19 +84,19 @@ export default function Profile ({ token, setIsAuthenticated }) {
               <ListItem>
                 <ListItemText
                   primary='First Name'
-                  secondary={userInfo && userInfo.firstName}
+                  secondary={user.firstName}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   primary='Last Name'
-                  secondary={userInfo && userInfo.lastName}
+                  secondary={user.lastName}
                 />
               </ListItem>
               <ListItem>
                 <ListItemText
                   primary='E-Mail'
-                  secondary={userInfo && userInfo.email}
+                  secondary={user.email}
                 />
               </ListItem>
             </List>
@@ -149,7 +107,7 @@ export default function Profile ({ token, setIsAuthenticated }) {
               variant='outlined'
               onClick={handleClickOpen}
             >
-              Delete your accout
+              Delete your account
             </Button>
             <Dialog
               open={open}
@@ -158,51 +116,52 @@ export default function Profile ({ token, setIsAuthenticated }) {
               aria-describedby='alert-dialog-description'
             >
               <DialogTitle id='alert-dialog-title'>
-                {'Are you sure to delete your account?'}
+                Delete your account?
               </DialogTitle>
 
+              <DialogContent>
+                <DialogContentText id='alert-dialog-description'>
+                  This action permanently deletes your account.
+                </DialogContentText>
+                {deleteError && <Alert severity='error'>{deleteError}</Alert>}
+              </DialogContent>
               <DialogActions>
-                <Button onClick={handleClose} sx={{ color: 'black' }}>
+                <Button onClick={handleClose} disabled={deleting} sx={{ color: 'black' }}>
                   No
                 </Button>
-                <Button sx={{ color: 'black' }} onClick={deleteUser} autoFocus>
-                  Yes
+                <Button sx={{ color: 'black' }} onClick={deleteUser} disabled={deleting} autoFocus>
+                  {deleting ? 'Deleting…' : 'Yes'}
                 </Button>
               </DialogActions>
             </Dialog>
           </TabPanel>
           <TabPanel>
-            {favorites.length &&
-              favorites.map(el => (
-                <>
-                  <ListItem
-                    key={el._id}
-                    sx={{
-                      //   border: 'solid',
-                      display: 'flex',
-                      justifyContent: 'flex-start',
-                      flexDirection: 'row',
-                      width: '30%',
-                      maxWidth: '500px',
-                      minWidth: '350px'
-                    }}
-                  >
-                    <Avatar
-                      key={el._id}
-                      alt={el.paintingTitle}
-                      src={el.paintingUrl}
-                      sx={{ width: 80, height: 80, margin: '1em' }}
-                    />
-                    <Link
-                      to={`/gallery/${el.paintingId}`}
-                      style={{ textDecoration: 'none', color: 'black' }}
-                    >
-                      <ListItemText key={el._id} primary={el.paintingTitle} />
-                    </Link>
-                  </ListItem>
-                  {/* <Typography>{el.paintingTitle}</Typography> */}
-                </>
-              ))}
+            {favoritesError && <Alert severity='error'>{favoritesError}</Alert>}
+            {favorites.map(el => (
+              <ListItem
+                key={el._id}
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-start',
+                  flexDirection: 'row',
+                  width: '30%',
+                  maxWidth: '500px',
+                  minWidth: '350px'
+                }}
+              >
+                <Avatar
+                  alt={el.paintingTitle}
+                  src={el.paintingUrl}
+                  sx={{ width: 80, height: 80, margin: '1em' }}
+                />
+                <Link
+                  to={`/gallery/${el.paintingId}`}
+                  style={{ textDecoration: 'none', color: 'black' }}
+                >
+                  <ListItemText primary={el.paintingTitle} />
+                </Link>
+              </ListItem>
+            ))}
           </TabPanel>
         </Tabs>
       </Box>
