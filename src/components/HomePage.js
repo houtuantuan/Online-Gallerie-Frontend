@@ -15,7 +15,9 @@ import ImageListItem from '@mui/material/ImageListItem'
 import Box from '@mui/material/Box'
 import { Copyright } from '@mui/icons-material'
 import { Swiper, SwiperSlide } from 'swiper/react'
+import { A11y, Navigation } from 'swiper'
 import 'swiper/css'
+import 'swiper/css/navigation'
 
 export default function HomePage () {
   const imageData = [
@@ -93,8 +95,8 @@ export default function HomePage () {
           sx={{ display: 'flex', justifyContent: 'center' }}
         >
           <Grid item xs={12} md={5}>
-            <Typography variant='h6'>Today's Color</Typography>
-            <Typography variant='h4'>Get Inspiration by Green</Typography>
+            <Typography component='p' variant='h6'>Today's Color</Typography>
+            <Typography component='h1' variant='h4'>Get Inspiration by Green</Typography>
             <Typography>
               Green is a color that is associated with nature, growth, and
               renewal. It is often considered a calming and soothing color that
@@ -125,6 +127,7 @@ export default function HomePage () {
       <Container>
         <Grid item xs={12} md={6} sx={{ marginTop: '3em', display: 'block' }}>
           <Typography
+            component='h2'
             variant='h4'
             fontFamily='josefin_sans'
             sx={{ marginBottom: '1em', marginTop: '3em' }}
@@ -198,6 +201,7 @@ export default function HomePage () {
         >
           <Grid item xs={12} md={6} sx={{ marginTop: '1em', display: 'block' }}>
             <Typography
+              component='h2'
               variant='h4'
               fontFamily='josefin_sans'
               sx={{ marginBottom: '1em' }}
@@ -210,6 +214,8 @@ export default function HomePage () {
       </Container>
       <br />
       <Swiper
+        modules={[A11y, Navigation]}
+        navigation
         watchSlidesProgress={true}
         slidesPerView={2}
         spaceBetween={5}
@@ -226,7 +232,7 @@ export default function HomePage () {
             >
               <img
                 src='https://images.metmuseum.org/CRDImages/ep/original/DP-26883-001.jpg'
-                alt='Top 1'
+                alt='Recommended artwork 1'
                 width='auto'
                 height='300px'
                 style={{
@@ -243,7 +249,7 @@ export default function HomePage () {
           <Link to='/gallery/6446e1fef4c4a0ab41583e0a'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DP-13139-001.jpg'
-              alt='Top 2'
+              alt='Recommended artwork 2'
               width='auto'
               height='300px'
             />
@@ -253,7 +259,7 @@ export default function HomePage () {
           <Link to='/gallery/6446e1c0f4c4a0ab41583da6'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DP-20101-001.jpg'
-              alt='Top 3'
+              alt='Recommended artwork 3'
               width='auto'
               height='300px'
             />
@@ -263,7 +269,7 @@ export default function HomePage () {
           <Link to='/gallery/6446e171f4c4a0ab41583d1e'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DT1502_cropped2.jpg'
-              alt='Top 4'
+              alt='Recommended artwork 4'
               width='auto'
               height='300px'
             />
@@ -273,7 +279,7 @@ export default function HomePage () {
           <Link to='/gallery/6446e4d2f4c4a0ab41584234'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DP-687-001.jpg'
-              alt='Top 5'
+              alt='Recommended artwork 5'
               width='300px'
               height='300px'
             />
@@ -283,7 +289,7 @@ export default function HomePage () {
           <Link to='/gallery/6446e17ff4c4a0ab41583d38'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DP-17680-001.jpg'
-              alt='Top 9'
+              alt='Recommended artwork 9'
               width='auto'
               height='300px'
             />
@@ -293,7 +299,7 @@ export default function HomePage () {
           <Link to='/gallery/6446e18ff4c4a0ab41583d56'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DP353256.jpg'
-              alt='Top 7'
+              alt='Recommended artwork 7'
               width='auto'
               height='300px'
             />
@@ -303,7 +309,7 @@ export default function HomePage () {
           <Link to='/gallery/6446eaa2f4c4a0ab41584b0c'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DT11.jpg'
-              alt='Top 8'
+              alt='Recommended artwork 8'
               width='auto'
               height='300px'
             />
@@ -313,7 +319,7 @@ export default function HomePage () {
           <Link to='/gallery/6446e175f4c4a0ab41583d26'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DP159891.jpg'
-              alt='Top 6'
+              alt='Recommended artwork 6'
               width='auto'
               height='300px'
             />
@@ -323,7 +329,7 @@ export default function HomePage () {
           <Link to='/gallery/6446e177f4c4a0ab41583d2a'>
             <img
               src='https://images.metmuseum.org/CRDImages/ep/original/DP145910.jpg'
-              alt='Top 10'
+              alt='Recommended artwork 10'
               width='auto'
               height='300px'
             />

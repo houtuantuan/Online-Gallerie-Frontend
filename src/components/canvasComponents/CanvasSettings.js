@@ -1,142 +1,83 @@
-import ColorWheel from "./ColorWheel";
+import ColorWheel from './ColorWheel'
 import { useDispatch, useSelector } from 'react-redux'
-import { increaseBrushSize, decreaseBrushSize, changeBrushSize,selectBrushOptions, selectHue,
-increaseBrushDensity, decreaseBrushDensity, changeBrushDensity,changeMode ,selectMode} from '../../redux/brushSlice'
-import { Container, Grid, Popover, Button, Typography } from "@mui/material";
-import { useEffect,useState } from "react";
+import {
+  changeBrushSize, selectBrushOptions, changeBrushDensity, changeMode, selectMode
+} from '../../redux/brushSlice'
+import { Box, Button, Container, Popover, Typography } from '@mui/material'
+import { useState } from 'react'
 
-export default ({setbrushOptions}) => {
+const modes = [
+  ['pen', 'Pen'],
+  ['eraser', 'Eraser'],
+  ['smudge', 'Smudge'],
+  ['waterColor', 'Watercolor'],
+  ['bristle', 'Bristle']
+]
 
-  const [modes,setModes] = useState(["pen","eraser","smudge","waterColor","bristle"])
-  
-  const brushOptions = useSelector(selectBrushOptions);  
-  const dispatch = useDispatch();
-  const currentMode = useSelector(selectMode);
-  const options = useSelector(selectBrushOptions);
-  const {brushSize,brushDensity} = brushOptions;
-  const validate = (value) => {
-      if(value>100||value<0){
-      return false;
-    }
-    return true;
-  }
-useEffect(() =>{
-
-},[])
-const increaseSize = () => {
-  const value =   parseInt(document.getElementById("brushSize").value);
-  if(value <= 100) dispatch(increaseBrushSize());
- }
-
-const decreaseSize = () => {
- const value =   parseInt(document.getElementById("brushSize").value);
- if(value >= 0) dispatch(decreaseBrushSize());
-  }
-
-const changeSize = () => {
- const value =   document.getElementById("brushSize").value;
- const pass = validate(value);
- pass && dispatch(changeBrushSize(value));
+function BrushNumber ({ id, label, value, onChange }) {
+  return (
+    <div className='brush-number'>
+      <label htmlFor={id}>{label}</label>
+      <button type='button' aria-label={`Decrease ${label.toLowerCase()}`}
+        onClick={() => onChange(Number(value) - 1)} disabled={Number(value) <= 0}>
+        −
+      </button>
+      <input id={id} type='number' min={0} max={100} value={value}
+        onChange={event => {
+          const next = event.target.value
+          if (next === '' || (Number(next) >= 0 && Number(next) <= 100)) onChange(next)
+        }} />
+      <button type='button' aria-label={`Increase ${label.toLowerCase()}`}
+        onClick={() => onChange(Number(value) + 1)} disabled={Number(value) >= 100}>
+        +
+      </button>
+    </div>
+  )
 }
 
-const increaseDensity = () => {
- dispatch(increaseBrushDensity());
-}
+export default function CanvasSettings ({ setbrushOptions }) {
+  const brushOptions = useSelector(selectBrushOptions)
+  const mode = useSelector(selectMode)
+  const dispatch = useDispatch()
+  const [anchor, setAnchor] = useState(null)
+  const open = Boolean(anchor)
 
-const decreaseDensity = () => {
- dispatch(decreaseBrushDensity());
- }
-
-const changeDensity = () => {
- const value =   document.getElementById("brushDensity").value;
- const pass = validate(value);
- pass && dispatch(changeBrushDensity(value));
-}
-
-const switchMode = (mode) => {
-  dispatch(changeMode(mode));
-}
-
-const [anchorEl, setAnchorEl] = useState(null);
-
-    const handleClick = (event) => {
-        setAnchorEl(event.currentTarget);
-      };
-    
-      const handleClose = () => {
-        setAnchorEl(null);
-      };
-    
-      const open = Boolean(anchorEl);
-      const id = open ? 'simple-popover' : undefined;
-  
-return(<>
-      <Container
-      container
+  return (
+    <Container>
+      <BrushNumber id='brushSize' label='Brush size' value={brushOptions.brushSize}
+        onChange={value => dispatch(changeBrushSize(value))} />
+      <BrushNumber id='brushDensity' label='Brush density' value={brushOptions.brushDensity}
+        onChange={value => dispatch(changeBrushDensity(value))} />
+      <Button
+        aria-haspopup='dialog'
+        aria-expanded={open}
+        aria-controls={open ? 'brush-types' : undefined}
+        variant='contained'
+        onClick={event => setAnchor(event.currentTarget)}
       >
-        <Grid container    
-        sx={{ display: 'flex', justifyContent: 'flex-start' }}>
-<Grid item>
-<div className="sizeToggle">
-size: 
-    <button onClick={()=>decreaseSize()} disabled={(brushSize<=0)?true:false}>&lt;</button>
-    <input onChange={()=>changeSize()} id="brushSize" value={brushOptions.brushSize}/>
-    <button onClick={()=>increaseSize()} disabled={(brushSize>=100)?true:false}>&gt;</button>
-</div>
-</Grid>
-
-<Grid item>
-  Density: 
-    <button onClick={()=>decreaseDensity()} disabled={(brushDensity<=0)?true:false}>&lt;</button>
-    <input onChange={()=>changeDensity()} id="brushDensity" value={brushOptions.brushDensity}/>
-    <button onClick={()=>increaseDensity()} disabled={(brushDensity>=100)?true:false}>&gt;</button>
-</Grid>
-</Grid>
-<Grid container>
-
-  <Grid item>
-  <Button aria-describedby={1} variant="contained" onClick={handleClick} style={{height:"1rem"}}>
-        brushtypes
+        Brush types
       </Button>
       <Popover
-        id={1}
         open={open}
-        anchorEl={anchorEl}
-        onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
+        anchorEl={anchor}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        PaperProps={{ id: 'brush-types', role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'brush-types-title' }}
       >
-        <Typography sx={{ p: 2 }}>
-        <h2>Brushes</h2>
-       
-      {
-        modes.map((mode) => (
-        (currentMode === mode)? <Button onClick={() => switchMode(mode)}
-        style={{backgroundColor:"rgb(128, 135, 78)",
-        color:"white"}}>{mode}</Button>:
-        <Button 
-        onClick={() => switchMode(mode)}
-      
-        >{mode}</Button>
-        ))
-      }
-        </Typography>
+        <Box sx={{ p: 2 }}>
+          <Typography id='brush-types-title' component='h2' variant='h6'>Brushes</Typography>
+          {modes.map(([value, label]) => (
+            <Button key={value} aria-pressed={mode === value}
+              variant={mode === value ? 'contained' : 'text'}
+              sx={{ color: 'text.primary' }}
+              onClick={() => dispatch(changeMode(value))}>
+              {label}
+            </Button>
+          ))}
+          <Button onClick={() => setAnchor(null)} sx={{ color: 'text.primary' }}>Close</Button>
+        </Box>
       </Popover>
-  </Grid>
-  {/* <Grid item
-  
-  sx={{ display: 'flex', justifyContent: 'flex-start',marginLeft:1}}
-  >
-    <Typography>BrushColor: </Typography>
-     <div style={{backgroundColor:brushOptions.brushColor,width: 20, height: 20,marginLeft:1}}></div>
-  </Grid> */}
-  
-</Grid>
-
-      <ColorWheel
-      brushOptions={brushOptions}
-      setbrushOptions={setbrushOptions}/>
-</Container></>)   
+      <ColorWheel brushOptions={brushOptions} setbrushOptions={setbrushOptions} />
+    </Container>
+  )
 }

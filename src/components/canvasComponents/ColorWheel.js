@@ -294,7 +294,22 @@ useEffect(() => {
  
 })
     
+ const selectedColor = brushOptions.hueData.length === 3
+   ? '#' + brushOptions.hueData.map(value => Number(value).toString(16).padStart(2, '0')).join('')
+   : '#000000'
+
+ const setBrushColor = event => {
+   const hex = event.target.value
+   const rgb = [1, 3, 5].map(offset => parseInt(hex.slice(offset, offset + 2), 16))
+   dispatch(changeHueData(rgb))
+   dispatch(changeBrushColor(hex))
+ }
+
  return(<>
+        <div className='brush-number'>
+          <label htmlFor='brush-color'>Brush color</label>
+          <input id='brush-color' type='color' value={selectedColor} onChange={setBrushColor} />
+        </div>
         <Container
         container   
         sx={{ display: 'flex' }}
@@ -306,7 +321,7 @@ useEffect(() => {
                 borderRight: 'solid gray 2px',
                 height: 'min-content'}}>
             <div className="canvasFrame" id="valSatF">          
-            <canvas id="valueSaturationC" className="nonTouch"/>  
+            <canvas aria-hidden="true" id="valueSaturationC" className="nonTouch"/>
             </div>
         </Box>
         <Box
@@ -315,7 +330,7 @@ useEffect(() => {
         marginLeft: '0.5rem'}}
         >
             <div className="canvasFrame" id="hueF"> 
-            <canvas id="hueC" className="nonTouch"/>
+            <canvas aria-hidden="true" id="hueC" className="nonTouch"/>
             </div></Box>
      
         </Container>

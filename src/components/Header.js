@@ -54,6 +54,7 @@ const SearchIconWrapper = styled('div')(({ theme }) => ({
 
 const StyledInputBase = styled(InputBase)(({ theme }) => ({
   color: 'inherit',
+  width: '100%',
   '& .MuiInputBase-input': {
     padding: theme.spacing(1, 1, 1, 0),
     // vertical padding + font size from searchIcon
@@ -92,16 +93,17 @@ function Header (props) {
   const [navItems] = useState(initialState)
 
   const [mobileOpen, setMobileOpen] = React.useState(false)
-  const [value, setValue] = useState()
+  const [value, setValue] = useState('')
 
   const handleDrawerToggle = () => {
     setMobileOpen(prevState => !prevState)
   }
 
   const drawer = (
-    <Box onClick={handleDrawerToggle} sx={{ textAlign: 'center' }}>
+    <Box component='nav' aria-label='Mobile navigation' sx={{ textAlign: 'center' }}>
+      <Button onClick={handleDrawerToggle}>Close navigation</Button>
       <Typography variant='h6' sx={{ my: 2, textDecoration: 'none' }}>
-        <Link to='/'>Color Gallery</Link>
+        <Link to='/' onClick={handleDrawerToggle}>Color Gallery</Link>
       </Typography>
       <Divider />
       <List>
@@ -112,16 +114,16 @@ function Header (props) {
               (isAuthenticated && item.tag === 'signUp')
             ) && (
               <ListItem key={item.name} disablePadding>
-                <NavLink
-                  key={item.name}
+                <ListItemButton
+                  component={NavLink}
                   className='navLink'
                   end={item.pathName === ''}
                   to={`/${item.pathName}`}
+                  onClick={handleDrawerToggle}
+                  sx={{ textAlign: 'center' }}
                 >
-                  <ListItemButton sx={{ textAlign: 'center' }}>
-                    <ListItemText primary={item.name} />
-                  </ListItemButton>
-                </NavLink>
+                  <ListItemText primary={item.name} />
+                </ListItemButton>
               </ListItem>
             )
         )}
@@ -129,28 +131,30 @@ function Header (props) {
     </Box>
   )
 
-  const container =
-    window !== undefined ? () => window().document.body : undefined
+  const container = window ? () => window().document.body : undefined
 
   const navigate = useNavigate()
-  const params = { q: value }
-
-  const goToSearchResult = () => {
+  const goToSearchResult = event => {
+    event.preventDefault()
+    const query = value.trim()
+    if (!query) return
     navigate({
       pathname: '/gallery/search',
-      search: `?${createSearchParams(params)}`
+      search: `?${createSearchParams({ q: query })}`
     })
-    document.getElementById('inputField').value = ''
+    setValue('')
   }
 
   return (
     <Box sx={{ display: 'flex' }}>
       <CssBaseline />
-      <AppBar component='nav'>
+      <AppBar component='nav' position='static' aria-label='Main navigation'>
         <Toolbar sx={{ display: 'flex', justifyContent: 'space-between' }}>
           <IconButton
             color='inherit'
-            aria-label='open drawer'
+            aria-label='Open navigation'
+            aria-expanded={mobileOpen}
+            aria-controls='mobile-navigation'
             edge='start'
             onClick={handleDrawerToggle}
             sx={{ mr: 2, color: 'text.primary', display: { md: 'none' } }}
@@ -179,38 +183,42 @@ function Header (props) {
                   (isAuthenticated && item.tag === 'signIn') ||
                   (isAuthenticated && item.tag === 'signUp')
                 ) && (
-                  <NavLink
+                  <Button
+                    component={NavLink}
                     key={item.name}
                     className='navLink'
                     end={item.pathName === ''}
                     to={`/${item.pathName}`}
+                    sx={{ color: 'text.primary', fontWeight: 700 }}
                   >
-                    <Button
-                      key={item.name}
-                      sx={{ color: 'text.primary', fontWeight: 700 }}
-                    >
-                      {item.name}
-                    </Button>
-                  </NavLink>
+                    {item.name}
+                  </Button>
                 )
             )}
           </Box>
-          <Toolbar sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <Toolbar
+            component='form'
+            role='search'
+            aria-label='Artwork search'
+            onSubmit={goToSearchResult}
+            sx={{ display: 'flex', justifyContent: 'flex-end', minWidth: 0 }}
+          >
             <Search>
               <SearchIconWrapper>
                 <SearchIcon sx={{ color: 'text.primary' }} />
               </SearchIconWrapper>
               <StyledInputBase
-                id='inputField'
+                type='search'
+                value={value}
                 placeholder='Search…'
-                inputProps={{ 'aria-label': 'search' }}
+                inputProps={{ 'aria-label': 'Search artworks' }}
                 onChange={event => {
                   setValue(event.target.value)
                 }}
               />
             </Search>
             <Button
-              onClick={goToSearchResult}
+              type='submit'
               variant='contained'
               sx={{ marginLeft: '7px' }}
             >
@@ -221,21 +229,13 @@ function Header (props) {
             <Box>
               <Button
                 id='basic-button'
+                aria-label='Account menu'
                 aria-controls={open ? 'basic-menu' : undefined}
-                aria-haspopup='true'
-                aria-expanded={open ? 'true' : undefined}
+                aria-haspopup='menu'
+                aria-expanded={open}
                 onClick={handleClick}
               >
-                <Typography>
-                 
-                  <span style={{ color: '#000000' }}>
-                    <AccountCircleIcon
-                      fontSize='large'
-                      sx={{ marginTop: '10px', color: 'text.primary' }}
-                    />
-                   
-                  </span>
-                </Typography>
+                <AccountCircleIcon fontSize='large' sx={{ color: 'text.primary' }} />
               </Button>
               <Menu
                 id='basic-menu'
@@ -246,47 +246,37 @@ function Header (props) {
                   'aria-labelledby': 'basic-button'
                 }}
               >
-                <Link
-                  to='/profile'
-                  style={{ textDecoration: 'none', color: 'black' }}
-                >
-                  <MenuItem onClick={handleClose}>Profile</MenuItem>
-                </Link>
-                {/* <MenuItem onClick={handleClose}>My account</MenuItem> */}
-                <Link to='/'>
-                  <MenuItem
-                    style={{ textDecoration: 'none', color: 'black' }}
-                    onClick={() => {
-                      logOut()
-                      handleClose()
-                    }}
-                  >
-                    Logout
-                  </MenuItem>
-                </Link>
+                <MenuItem component={Link} to='/profile' onClick={handleClose}>
+                  Profile
+                </MenuItem>
+                <MenuItem onClick={() => {
+                  handleClose()
+                  logOut()
+                  navigate('/')
+                }}>
+                  Logout
+                </MenuItem>
               </Menu>
             </Box>
           )}
         </Toolbar>
       </AppBar>
-      <Box component='nav'>
-        <Drawer
-          container={container}
-          variant='temporary'
-          open={mobileOpen}
-          onClose={handleDrawerToggle}
-          ModalProps={{
-            keepMounted: true // Better open performance on mobile.
-          }}
-          sx={{
-            display: { xs: 'block', md: 'none' },
-            '& .MuiDrawer-paper': { boxSizing: 'border-box', width: '100%' }
-          }}
-        >
-          {drawer}
-        </Drawer>
-      </Box>
-      <Box component='main' sx={{ p: 3 }}></Box>
+      <Drawer
+        PaperProps={{ id: 'mobile-navigation', role: 'dialog', 'aria-modal': true, 'aria-label': 'Navigation menu' }}
+        container={container}
+        variant='temporary'
+        open={mobileOpen}
+        onClose={handleDrawerToggle}
+        ModalProps={{
+          keepMounted: true // Better open performance on mobile.
+        }}
+        sx={{
+          display: { xs: 'block', md: 'none' },
+          '& .MuiDrawer-paper': { boxSizing: 'border-box', width: '100%' }
+        }}
+      >
+        {drawer}
+      </Drawer>
     </Box>
   )
 }

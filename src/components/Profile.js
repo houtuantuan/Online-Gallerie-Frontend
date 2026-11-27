@@ -69,14 +69,15 @@ export default function Profile ({ token, user, removeAccount }) {
           marginTop: '4em'
         }}
       >
+        <h1 className='visually-hidden'>Profile</h1>
         <Tabs>
-          <TabList>
+          <TabList aria-label='Profile sections'>
             <Tab>
-              <Typography variant='h5'>My Account</Typography>
+              <Typography component='span' variant='h5'>My Account</Typography>
             </Tab>
 
             <Tab>
-              <Typography variant='h5'>My Favorites</Typography>
+              <Typography component='span' variant='h5'>My Favorites</Typography>
             </Tab>
           </TabList>
           <TabPanel>
@@ -126,10 +127,10 @@ export default function Profile ({ token, user, removeAccount }) {
                 {deleteError && <Alert severity='error'>{deleteError}</Alert>}
               </DialogContent>
               <DialogActions>
-                <Button onClick={handleClose} disabled={deleting} sx={{ color: 'black' }}>
+                <Button onClick={handleClose} disabled={deleting} sx={{ color: 'black' }} autoFocus>
                   No
                 </Button>
-                <Button sx={{ color: 'black' }} onClick={deleteUser} disabled={deleting} autoFocus>
+                <Button sx={{ color: 'black' }} onClick={deleteUser} disabled={deleting}>
                   {deleting ? 'Deleting…' : 'Yes'}
                 </Button>
               </DialogActions>

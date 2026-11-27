@@ -1,3 +1,4 @@
+import { getContrastRatio } from '@mui/material/styles'
 import React from 'react'
 import { useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
@@ -42,6 +43,7 @@ export default function SingleImage ({ token }) {
   const handleFavorite = async () => {
     if (!token) {
       window.alert('Please login first')
+      return
     }
     try {
       const resData = await fetch(`${process.env.REACT_APP_BLOG_API}/users/like`, {
@@ -137,6 +139,7 @@ export default function SingleImage ({ token }) {
 
   return (
     <Box>
+      <h1 className='visually-hidden'>{image?.title || 'Artwork details'}</h1>
       <Grid
         flexWrap
         container
@@ -186,13 +189,15 @@ export default function SingleImage ({ token }) {
               <Modal
                 open={open}
                 onClose={handleClose}
-                aria-labelledby='modal-modal-title'
                 sx={{ display: 'flex', justifyContent: 'center' }}
               >
                 <Box
+                  role='dialog'
+                  aria-modal='true'
+                  aria-label={image.title ? `Enlarged view of ${image.title}` : 'Enlarged artwork'}
                   sx={{
                     // transform: 'translate(-50%, -50%)',
-                    maxHeight: 750,
+                    maxHeight: '90vh',
                     height: 750,
                     maxWidth: '80vw',
                     width: 'auto',
@@ -200,13 +205,17 @@ export default function SingleImage ({ token }) {
                     border: '2px solid #000',
 
                     boxShadow: 24,
-                    p: 4,
+                    p: 2,
                     display: 'flex',
+                    flexDirection: 'column',
                     justifyContent: 'center'
                   }}
                 >
+                  <Button onClick={handleClose} sx={{ alignSelf: 'flex-end', color: 'text.primary' }}>
+                    Close
+                  </Button>
                   <img
-                    id='modal-modal-title'
+                    style={{ minHeight: 0, maxWidth: '100%', objectFit: 'contain' }}
                     alt={image.title}
                     src={image.primaryImage}
                   />
@@ -227,11 +236,10 @@ export default function SingleImage ({ token }) {
         }}
       >
         <Box sx={{ display: 'flex' }}>
-          <ZoomInIcon
-            onClick={handleOpen}
-            sx={{ '&:hover': { cursor: 'pointer' }, margin: '0.5em' }}
-          />
-          <IconButton onClick={handleFavorite} sx={{ color: 'black' }}>
+          <IconButton aria-label='Enlarge artwork' onClick={handleOpen} disabled={!image}>
+            <ZoomInIcon />
+          </IconButton>
+          <IconButton aria-label='Favorite artwork' aria-pressed={liked} onClick={handleFavorite} sx={{ color: 'black' }}>
             {liked ? (
               <FavoriteIcon sx={{ color: '#ad4f39' }}></FavoriteIcon>
             ) : (
@@ -285,7 +293,7 @@ export default function SingleImage ({ token }) {
               fontFamily: 'josefin_sans'
             }}
             variant='h5'
-            component='div'
+            component='h2'
           >
             Artwork Details
           </Typography>
@@ -373,7 +381,7 @@ export default function SingleImage ({ token }) {
                             sx={{
                               backgroundColor: color,
                               height: 50,
-                              color: 'white'
+                              color: getContrastRatio(color, '#000') >= getContrastRatio(color, '#fff') ? '#000' : '#fff'
                             }}
                           >
                             {color}
@@ -390,9 +398,10 @@ export default function SingleImage ({ token }) {
                   justifyContent: 'center'
                 }}
               >
-                <Link to='/canvas'>
                   <Button
-                    onClick={pickRef(image)}
+                    component={Link}
+                    to='/canvas'
+                    onClick={() => pickRef(image)}
                     variant='outlined'
                     sx={{
                       color: 'black',
@@ -401,7 +410,6 @@ export default function SingleImage ({ token }) {
                   >
                     Art Study!
                   </Button>
-                </Link>
               </Container>
             </Box>
           </Grid>

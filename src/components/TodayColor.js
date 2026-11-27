@@ -64,10 +64,10 @@ export default function TodayColor () {
     <Box
       sx={{ display: 'flex', alignItems: 'center', flexDirection: 'column' }}
     >
-      <Typography variant='h2' mt={10}>
+      <Typography component='h1' variant='h2' mt={10}>
         Green
       </Typography>
-      <Typography variant='p' sx={{ width: '60%', margin: '2em 0 3em 0' }}>
+      <Typography component='p' sx={{ width: '60%', margin: '2em 0 3em 0' }}>
         The color green has played an important role in European painting
         throughout history. In the medieval period, green was often used as a
         symbol of paradise and represented the promise of eternal life. During

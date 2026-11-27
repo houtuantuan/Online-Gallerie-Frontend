@@ -1,47 +1,41 @@
-import {useState} from 'react';
-import { Popover,Button,Typography } from '@mui/material';
+import { useState } from 'react'
+import { Box, Button, Popover, Typography } from '@mui/material'
 
-export default () => {
-    const [anchorEl, setAnchorEl] = useState(null);
+export default function Instruction () {
+  const [anchor, setAnchor] = useState(null)
+  const open = Boolean(anchor)
 
-    const handleClick = (event) => {
-        setAnchorEl(event.currentTarget);
-      };
-    
-      const handleClose = () => {
-        setAnchorEl(null);
-      };
-    
-      const open = Boolean(anchorEl);
-      const id = open ? 'simple-popover' : undefined;
-    
-
-    return(
-        <div>
-<Button aria-describedby={1} variant="contained" onClick={handleClick}>
+  return (
+    <div>
+      <Button
+        aria-label='Drawing help'
+        aria-haspopup='dialog'
+        aria-expanded={open}
+        aria-controls={open ? 'drawing-help' : undefined}
+        variant='contained'
+        onClick={event => setAnchor(event.currentTarget)}
+      >
         ?
       </Button>
       <Popover
-        id={1}
         open={open}
-        anchorEl={anchorEl}
-        onClose={handleClose}
-        anchorOrigin={{
-          vertical: 'bottom',
-          horizontal: 'left',
-        }}
+        anchorEl={anchor}
+        onClose={() => setAnchor(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+        PaperProps={{ id: 'drawing-help', role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'drawing-help-title' }}
       >
-        <Typography sx={{ p: 2 }}>
-
-        <h2>Anleitung: </h2>
-        <p>Press y to return to last state of Image</p>
-        <p>Press z to return to recent state of Image</p>
-        <p>press d to delete Canvas</p>
-        <p>holding strg while pointing on main Canvas will pick Color you clicked on</p>
-
-        </Typography>
+        <Box sx={{ p: 2 }}>
+          <Typography id='drawing-help-title' component='h2' variant='h6'>Drawing shortcuts</Typography>
+          <p>Focus the drawing surface to use these shortcuts.</p>
+          <ul>
+            <li>Press Y to undo.</li>
+            <li>Press Z to redo.</li>
+            <li>Press D to clear the canvas.</li>
+          </ul>
+          <p>Hold Control while pointing at the drawing to sample a color.</p>
+          <Button onClick={() => setAnchor(null)} sx={{ color: 'text.primary' }}>Close</Button>
+        </Box>
       </Popover>
-</div>
-
-    )
+    </div>
+  )
 }

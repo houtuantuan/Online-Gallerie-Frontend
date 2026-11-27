@@ -162,3 +162,27 @@ canvas{
          color: linen;
     opacity: 1;
 }
+
+.brush-number {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.5rem;
+}
+
+#brushSize,
+#brushDensity {
+    width: 4rem;
+}
+
+.brush-number button,
+.brush-number input,
+.optionPanel button {
+    min-height: 1.75rem;
+    min-width: 1.75rem;
+}
+
+.optionPanel {
+    gap: 0.5rem;
+    align-items: center;
+}

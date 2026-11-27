@@ -5,7 +5,7 @@
   color:black
 }
 
-.navLink[aria-current='page'] .MuiButton-root,
+.navLink[aria-current='page'].MuiButton-root,
 .navLink[aria-current='page'] .MuiListItemText-primary {
   text-decoration: underline;
   text-decoration-thickness: 2px;

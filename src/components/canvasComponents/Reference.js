@@ -71,8 +71,9 @@ const newColor = color.substring(4, color.length-1)
               <Typography>Ref.C:</Typography>
           {
            colors&& colors.map((color) => (
-            <Grid item>
-            <button className="colorPick"
+            <Grid item key={color}>
+            <button type="button" aria-label={`Use reference color ${color}`}
+            aria-pressed={hexToRgbA(color) === tempColor} className="colorPick"
             style={
              (hexToRgbA(color)==tempColor)? { backgroundColor:`${color}`, border:"solid green 3px"}:
              { backgroundColor:`${color}`}

@@ -1,37 +1,41 @@
 import React from 'react'
 import ScrollToTop from 'react-scroll-to-top'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import Button from '@mui/material/Button'
 import InfiniteScroll from 'react-infinite-scroll-component'
-import ImageList from '@mui/material/ImageList'
 import ImageListItem from '@mui/material/ImageListItem'
 import ImageListItemBar from '@mui/material/ImageListItemBar'
-import ListSubheader from '@mui/material/ListSubheader'
-import IconButton from '@mui/material/IconButton'
-import InfoIcon from '@mui/icons-material/Info'
 import Grid from '@mui/material/Grid'
 import Box from '@mui/material/Box'
 import { useEffect } from 'react'
 import '../css/overview.css'
-import { Outlet, Link, NavLink } from 'react-router-dom'
-import { useDispatch } from 'react-redux'
-import { addImage } from '../redux/itemSlice'
+import { Link } from 'react-router-dom'
 
 export default function OverviewByTime ({ yearRange }) {
   const [items, setItems] = useState([])
   const [hasMore, setHasMore] = useState(true)
-  const dispatch = useDispatch()
+  const [status, setStatus] = useState('')
+  const pending = useRef(false)
 
   const getMorePost = async () => {
-    const res = await fetch(
-      `${process.env.REACT_APP_BLOG_API}/gallery?itemOffset=${items.length}&limit=20&beginYear=${yearRange.beginYear}&endYear=${yearRange.endYear}`
-    )
-    const newItems = await res.json()
-    if (!newItems.length) {
-      setHasMore(false)
+    if (pending.current || !hasMore) return
+    pending.current = true
+    setStatus('Loading artworks…')
+    try {
+      const res = await fetch(
+        `${process.env.REACT_APP_BLOG_API}/gallery?itemOffset=${items.length}&limit=20&beginYear=${yearRange.beginYear}&endYear=${yearRange.endYear}`
+      )
+      if (!res.ok) throw new Error('Loading artworks failed')
+      const newItems = await res.json()
+      setHasMore(newItems.length > 0)
+      setItems(prevItems => [...prevItems, ...newItems])
+      setStatus(newItems.length ? `Artworks added: ${newItems.length}` : 'No more artworks.')
+    } catch {
+      setStatus('Could not load artworks. Use Load more artworks to retry.')
+    } finally {
+      pending.current = false
     }
-
-    setItems(prevItems => [...prevItems, ...newItems])
   }
   useEffect(() => {
     getMorePost()
@@ -42,10 +46,9 @@ export default function OverviewByTime ({ yearRange }) {
         dataLength={items.length}
         next={getMorePost}
         hasMore={hasMore}
-        loader={<h3> Loading...</h3>}
-    /*    endMessage={<h4>Nothing more to show</h4>} */
+        loader={null}
       >
-        <ScrollToTop smooth />
+        <ScrollToTop />
         <Box margin={{ xs: 5, sm: 5, md: 5 }}>
           <Grid
             container
@@ -65,7 +68,7 @@ export default function OverviewByTime ({ yearRange }) {
                 className='infoParent'>
                   <Link 
                   key={`/gallery/${item._id}`}
-                  to={item._id}>
+                  to={item._id} aria-label={item.title || 'View artwork'}>
                     <Box
                       xs={6}
                       sm={5}
@@ -90,19 +93,21 @@ export default function OverviewByTime ({ yearRange }) {
                     xl={3}
                     title={item.title}
                     subtitle={item.artistDisplayName}
-                    actionIcon={
-                      <IconButton
-                        sx={{
-                          color: 'rgba(255, 255, 255, 0.54)'
-                        }}
-                        aria-label={`info about ${item.title}`}
-                      ></IconButton>
-                    }
                   />
                 </ImageListItem>
               </Grid>
             ))}
           </Grid>
+        </Box>
+        <Box sx={{ textAlign: 'center', mb: 4 }}>
+          <p role='status'>{status}</p>
+          <Button
+            variant='contained'
+            onClick={getMorePost}
+            aria-disabled={!hasMore || pending.current}
+          >
+            Load more artworks
+          </Button>
         </Box>
       </InfiniteScroll>
     </div>

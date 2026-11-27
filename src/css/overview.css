@@ -1,6 +1,6 @@
 .center-cropped {
-  width: 20em;
-  height: 20em;
+  width: min(20em, 80vw);
+  height: min(20em, 80vw);
   max-width: 500px;
   max-height: 500px;
   background-position: center center;
@@ -9,11 +9,13 @@
 }
 
 .infoParent .imageInfo {
-  visibility: hidden;
+  position: relative;
+  background: #293720;
 }
 
-.infoParent:hover .imageInfo {
-  visibility: visible;
+.infoParent > a {
+  display: block;
+  border-radius: 25px;
 }
 
 .gallery-timeline .gallery-timeline-tabs {

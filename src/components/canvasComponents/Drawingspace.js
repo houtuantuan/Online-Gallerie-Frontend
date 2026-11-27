@@ -21,7 +21,7 @@ export default () => {
   const[count,setcount] = useState(1);  
   const[shiftActive,setShiftActive] = useState(false);
 
-  const keyMap = {};
+
  
   useEffect(() => {
 
@@ -29,7 +29,9 @@ export default () => {
     const currentFrame = document.getElementById("stage");
     const newCanvas = document.createElement("canvas");
     currentFrame.appendChild(newCanvas);
-    newCanvas.setAttribute("id", "canvas"); 
+    newCanvas.setAttribute("id", "canvas");
+    newCanvas.setAttribute("aria-label", "Drawing surface");
+    newCanvas.tabIndex = 0;
     newCanvas.width = 620;
     newCanvas.height = 557; 
     
@@ -321,38 +323,34 @@ export default () => {
         }
       }
       
-      function keyOptions(evt){
+      const canUndo = image.length > 0 && count <= image.length;
+      const keepColorShortcut = evt => {
+        if (evt.key === 'Control') setShiftActive(evt.type === 'keydown');
+      };
 
-        keyMap[evt.keyCode] = evt.type === "keydown";
-
-        if(keyMap[17]){
-          setShiftActive(true);
+      function keyOptions(evt) {
+        if (evt.ctrlKey || evt.altKey || evt.metaKey) return;
+        switch (evt.key.toLowerCase()) {
+          case 'y':
+            if (canUndo) undo(count, image, setcount);
+            break;
+          case 'z':
+            if (count > 1) redo(count, image, setcount);
+            break;
+          case 'd':
+            clearLastLine();
+            break;
+          default:
+            break;
         }
+      }
 
-          if(keyMap[89]){
-            undo(count,image,setcount);
-          } 
-          
-
-            switch(evt.key){
-              case "d": clearLastLine();
-              break;
-              case "z": if(count > 1) redo(count,image,setcount);
-              break;
-            }
-        }
-
-        function KeyOptions2(evt){
-          keyMap[evt.keyCode] = evt.type === "keyup";
-          if(keyMap[17]){
-            setShiftActive(false);
-          }
-
-        }
+      const onPointerEnd = handleEnd.bind(brushOptions);
+      const onPointerMove = handleMove.bind(brushOptions);
 
         canvas.addEventListener('pointerdown',handleStart,false);
-        canvas.addEventListener('pointerup',handleEnd.bind(brushOptions),false);
-        canvas.addEventListener('pointermove',handleMove.bind(brushOptions),false);
+        canvas.addEventListener('pointerup',onPointerEnd,false);
+        canvas.addEventListener('pointermove',onPointerMove,false);
         canvas.addEventListener('pointercancel', handleCancel,false);
         canvas.addEventListener('pointerleave', handleCancel,false);
 
@@ -362,13 +360,14 @@ export default () => {
         stageToggler.addEventListener('pointercancel',handleQuickCancel,false);
         stageToggler.addEventListener('pointerleave',handleQuickCancel,false);
 
-        document.addEventListener("keydown", keyOptions, false);
-        document.addEventListener("keyup", KeyOptions2, false);
+        canvas.addEventListener("keydown", keyOptions);
+        document.addEventListener("keydown", keepColorShortcut);
+        document.addEventListener("keyup", keepColorShortcut);
         // Do not forget to remove eventlisteners!
         return () => {
           canvas.removeEventListener('pointerdown',handleStart,false);
-          canvas.removeEventListener('pointerup',handleEnd.bind(brushOptions),false);
-          canvas.removeEventListener('pointermove',handleMove.bind(brushOptions),false);
+          canvas.removeEventListener('pointerup',onPointerEnd,false);
+          canvas.removeEventListener('pointermove',onPointerMove,false);
           canvas.removeEventListener('pointercancel', handleCancel,false);
           canvas.removeEventListener('pointerleave', handleCancel,false);
       
@@ -379,8 +378,9 @@ export default () => {
           stageToggler.removeEventListener('pointercancel',handleQuickCancel,false);
           stageToggler.removeEventListener('pointerleave',handleQuickCancel,false);
 
-          document.removeEventListener("keydown", keyOptions, false);
-          document.removeEventListener("keyup", KeyOptions2, false);
+          canvas.removeEventListener("keydown", keyOptions);
+          document.removeEventListener("keydown", keepColorShortcut);
+          document.removeEventListener("keyup", keepColorShortcut);
           
         };
        
@@ -388,21 +388,22 @@ export default () => {
 
     return(<div>
 <div className="optionPanel">
-  <div><button onClick={(evt)=> undo(count,image,setcount)} disabled={(count-1=== image.length||image.length===0)?true:false}>&lt;</button>
-  <button onClick={(evt)=>redo(count,image,setcount)} disabled={(count>1)?false:true}  >&gt;</button>
+  <div><button type="button" aria-label="Undo stroke" onClick={()=> undo(count,image,setcount)} disabled={(count-1=== image.length||image.length===0)?true:false}>&lt;</button>
+  <button type="button" aria-label="Redo stroke" onClick={()=>redo(count,image,setcount)} disabled={(count>1)?false:true}  >&gt;</button>
   </div>
   <Typography 
+        component='h1'
         variant='h4'
   >
     Drawing Board</Typography>
 <Instruction/>
 </div>
 <div className="canvasFrame" id="stage">
-        <canvas id="backgroundLayer" style={{border:"solid black 1px"}}></canvas>
+        <canvas aria-hidden="true" id="backgroundLayer" style={{border:"solid black 1px"}}></canvas>
 </div>
 <div className="stageTogglerF nonTouch" id="stageTogglerF"
 style={{height: "20px"}}>
-      <canvas id="stageToggler" ></canvas>
+      <canvas aria-hidden="true" id="stageToggler" ></canvas>
 </div>
 
 <div style={{

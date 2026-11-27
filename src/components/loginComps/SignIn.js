@@ -12,7 +12,6 @@ import Typography from '@mui/material/Typography'
 import Container from '@mui/material/Container'
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
-import { toast } from 'react-toastify'
 import Loading from './Loading'
 import { loginUser } from '../../utils/authUtils'
 
@@ -27,13 +26,17 @@ const SignIn = ({
   })
 
   const [submitting, setSubmitting] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
+  const [submitted, setSubmitted] = useState(false)
+  const busy = submitting || loadingAuthRequest
 
   const handleChange = e =>
     setFormState(prev => ({ ...prev, [e.target.id]: e.target.value }))
 
   const handleSubmit = async e => {
     e.preventDefault()
-    if (submitting) return
+    if (busy) return
+    setErrorMessage('')
 
     try {
       if (!email || !password)
@@ -41,14 +44,15 @@ const SignIn = ({
       setSubmitting(true)
       const { token } = await loginUser({ email, password })
       startSession(token)
+      setSubmitted(true)
     } catch (error) {
-      toast.error(error.message)
+      setErrorMessage(error.message)
     } finally {
       setSubmitting(false)
     }
   }
 
-  if (loadingAuthRequest || submitting) return <Loading />
+  if (loadingAuthRequest && !submitted) return <Loading />
   if (isAuthenticated) return <Navigate to='/' />
 
   // const handleSubmit = (event) => {
@@ -61,7 +65,7 @@ const SignIn = ({
   // };
 
   return (
-    <Container component='main' maxWidth='xs'>
+    <Container maxWidth='xs'>
       <CssBaseline />
       <Box
         sx={{
@@ -85,9 +89,9 @@ const SignIn = ({
             fullWidth
             id='email'
             label='Email Address'
+            type='email'
             name='email'
             autoComplete='email'
-            autoFocus
             onChange={handleChange}
           />
           <TextField
@@ -105,13 +109,15 @@ const SignIn = ({
             control={<Checkbox value='remember' color='primary' />}
             label='Remember me'
           />
+          {errorMessage && <Typography role='alert' color='error.dark'>{errorMessage}</Typography>}
           <Button
             type='submit'
+            aria-disabled={busy}
             fullWidth
             variant='contained'
             sx={{ mt: 3, mb: 2 }}
           >
-            Sign In
+            {busy ? 'Signing in…' : 'Sign In'}
           </Button>
           <Grid container>
             <Grid item>

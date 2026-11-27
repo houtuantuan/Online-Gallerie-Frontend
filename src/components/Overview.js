@@ -18,7 +18,7 @@ export default function Overview () {
 
   return (
     <>
-      {/* <Typography variant='h4'>Explore in Timeline</Typography> */}
+      <h1 className='visually-hidden'>Explore artworks by period</h1>
       <Tabs
         className='react-tabs gallery-timeline'
         onSelect={handleSelect}

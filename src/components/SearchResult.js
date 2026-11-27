@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import ImageListItem from '@mui/material/ImageListItem'
 import ImageListItemBar from '@mui/material/ImageListItemBar'
-import IconButton from '@mui/material/IconButton'
 import Grid from '@mui/material/Grid'
 import Box from '@mui/material/Box'
 import { useEffect } from 'react'
@@ -11,28 +10,48 @@ import { Link } from 'react-router-dom'
 import { Typography } from '@mui/material'
 
 export default function SearchResult () {
-  let [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const [items, setItems] = useState([])
 
   const searchInput = searchParams.get('q')
 
-  const getSearchResult = async () => {
-    const res = await fetch(
-      `${process.env.REACT_APP_BLOG_API}/gallery/search?q=${searchInput}`
-    )
-    const newItems = await res.json()
+  const [status, setStatus] = useState('')
 
-    setItems(newItems)
-  }
   useEffect(() => {
-    getSearchResult()
+    setItems([])
+    if (!searchInput) {
+      setStatus('Enter a search term.')
+      return
+    }
+
+    const controller = new AbortController()
+    setStatus('Searching artworks…')
+    const query = new URLSearchParams({ q: searchInput })
+    async function search () {
+      try {
+        const response = await fetch(
+          `${process.env.REACT_APP_BLOG_API}/gallery/search?${query}`,
+          { signal: controller.signal }
+        )
+        if (!response.ok) throw new Error('Search failed')
+        const results = await response.json()
+        if (controller.signal.aborted) return
+        setItems(results)
+        setStatus(results.length ? `Artworks found: ${results.length}` : 'No artworks found.')
+      } catch {
+        if (!controller.signal.aborted) setStatus('Search is unavailable. Please try again.')
+      }
+    }
+    search()
+    return () => controller.abort()
   }, [searchInput])
   return (
     <>
       <Box margin={{ xs: 5, sm: 5, md: 5 }}>
-        <Typography variant='h4' sx={{ margin: '1em' }}>
+        <Typography component='h1' variant='h4' sx={{ margin: '1em' }}>
           Search Results
         </Typography>
+        <Typography role='status'>{status}</Typography>
         <Grid
           container
           spacing={{ xs: 2, md: 2, xl: 2 }}
@@ -47,7 +66,7 @@ export default function SearchResult () {
               sx={{ display: 'flex', justifyContent: 'center' }}
             >
               <ImageListItem className='infoParent'>
-                <Link to={`/gallery/${item._id}`}>
+                <Link to={`/gallery/${item._id}`} aria-label={item.title || 'View artwork'}>
                   <Box
                     xs={6}
                     sm={5}
@@ -72,14 +91,6 @@ export default function SearchResult () {
                   xl={3}
                   title={item.title}
                   subtitle={item.artistDisplayName}
-                  actionIcon={
-                    <IconButton
-                      sx={{
-                        color: 'rgba(255, 255, 255, 0.54)'
-                      }}
-                      aria-label={`info about ${item.title}`}
-                    ></IconButton>
-                  }
                 />
               </ImageListItem>
             </Grid>
