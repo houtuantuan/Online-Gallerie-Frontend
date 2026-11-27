@@ -1,12 +1,14 @@
 import { createTheme } from '@mui/material/styles'
-import { red } from '@mui/material/colors'
 
 const theme = createTheme({
   palette: {
+    text: {
+      primary: '#293720'
+    },
     primary: {
       light: '#fff0ef',
       main: '#d8dbbe',
-      dark: '#5960a1',
+      dark: '#a6b18c',
       contrastText: '#000'
     },
     secondary: {

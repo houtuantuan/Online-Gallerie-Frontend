@@ -100,13 +100,15 @@ export default function HomePage () {
               renewal. It is often considered a calming and soothing color that
               promotes relaxation and harmony.
             </Typography>
-            <Link to='gallery/todayColor'>
-              <Button
-                sx={{ paddingLeft: '0', color: '#9CA777', fontWeight: 'bold','&:active': { textDecoration: 'underline black' } }}
-              >
-                Learn More
-              </Button>
-            </Link>
+            <Button
+              component={Link}
+              to='gallery/todayColor'
+              variant='contained'
+              disableElevation
+              sx={{ mt: 1, fontWeight: 'bold' }}
+            >
+              Learn More
+            </Button>
           </Grid>
           <Grid item xs={12} md={5}>
             <ImageList variant='masonry' cols={3} gap={8}>
@@ -140,7 +142,8 @@ export default function HomePage () {
             display: 'flex',
             marginTop: '2em',
             // border: 'solid',
-            width: '60em'
+            maxWidth: '60em',
+            marginInline: 'auto'
           }}
         >
           {YEAR_RANGES.map((el, index) => (
@@ -157,19 +160,31 @@ export default function HomePage () {
                 alignItems: 'center'
               }}
             >
-              <Link to='/gallery' onClick={() => handleClick(index)}>
+              <Box
+                component={Link}
+                to='/gallery'
+                onClick={() => handleClick(index)}
+                sx={{
+                  color: 'text.primary',
+                  textAlign: 'center',
+                  textDecoration: 'none',
+                  borderRadius: 1,
+                  '&:hover': { textDecoration: 'underline' },
+                  '&:focus-visible': { outline: '2px solid currentColor', outlineOffset: 4 }
+                }}
+              >
                 <Avatar
                   src={el.imageUrl}
                   sx={{
                     width: '100px',
                     height: '100px',
-                    marginBottom: '1em',
-                    border: '7px solid white',
+                    margin: '0 auto 0.75rem',
+                    border: '4px solid #687653',
                     boxShadow: 5
                   }}
-                ></Avatar>
-              </Link>
-              <Typography>{el.period}</Typography>
+                />
+                <Typography>{el.period}</Typography>
+              </Box>
             </Grid>
           ))}
         </Grid>

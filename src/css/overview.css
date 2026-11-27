@@ -16,72 +16,56 @@
   visibility: visible;
 }
 
-.tabList {
-  width: 80vw;
-height: 35px;
+.gallery-timeline .gallery-timeline-tabs {
   display: flex;
-  justify-content: space-around;
-  margin-top: 4em;
-  border-bottom-style: solid none;
-  border-bottom-width: thin;
-
-  box-shadow: rgba(170, 212, 4, 0.471) 0px 10px 20px -10px;
-  overflow-x: wrap;
-  overflow-y: hidden;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  width: min(90vw, 52rem);
+  margin: 4rem auto 1rem;
+  padding: 0.5rem;
+  border: 0;
 }
 
-.react-tabs {
-  -webkit-tap-highlight-color: transparent;
-}
-
-.react-tabs__tab-list {
-  border-bottom: 1px solid #aaa;
-  margin: 0 0 10px;
-  padding: 0;
-}
-
-.react-tabs__tab {
-  display: inline-block;
-  font-family: josefin_sans;
-  border: 1px solid transparent;
-  border-bottom: none;
-  bottom: -1px;
+.gallery-timeline .react-tabs__tab {
   position: relative;
-  list-style: none;
-  padding: 6px 12px;
+  bottom: auto;
+  display: inline-block;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #687653;
+  border-radius: 0.4rem;
+  background: #f2f4e8;
+  color: #293720;
+  font-family: josefin_sans, sans-serif;
+  font-weight: 600;
+  line-height: 1.25;
   cursor: pointer;
 }
 
-.react-tabs__tab--selected {
-  background: rgba(223, 237, 165, 0.471);
-  border-color: rgba(223, 237, 165, 0.471);
-  color: rgb(86, 81, 81);
-  border-radius: 5px 5px 0 0;
+.gallery-timeline .react-tabs__tab:hover {
+  background: #e1e8cf;
 }
 
-.react-tabs__tab--disabled {
-  color: grey;
-  cursor: default;
+.gallery-timeline .react-tabs__tab--selected,
+.gallery-timeline .react-tabs__tab--selected:hover {
+  border-color: #35482b;
+  background: #35482b;
+  color: #fff;
 }
 
-.react-tabs__tab:focus {
-  outline: none;
+.gallery-timeline .react-tabs__tab:focus-visible {
+  outline: 2px solid #35482b;
+  outline-offset: 2px;
 }
 
-.react-tabs__tab:focus:after {
-  content: '';
-  position: absolute;
-  height: 5px;
-  left: -4px;
-  right: -4px;
-  bottom: -5px;
-  background: rgba(236, 248, 188, 0.471);
-}
-
-.react-tabs__tab-panel {
+.gallery-timeline .react-tabs__tab:focus::after {
   display: none;
 }
 
-.react-tabs__tab-panel--selected {
+.gallery-timeline .react-tabs__tab-panel {
+  display: none;
+}
+
+.gallery-timeline .react-tabs__tab-panel--selected {
   display: block;
 }

@@ -115,6 +115,7 @@ function Header (props) {
                 <NavLink
                   key={item.name}
                   className='navLink'
+                  end={item.pathName === ''}
                   to={`/${item.pathName}`}
                 >
                   <ListItemButton sx={{ textAlign: 'center' }}>
@@ -152,7 +153,7 @@ function Header (props) {
             aria-label='open drawer'
             edge='start'
             onClick={handleDrawerToggle}
-            sx={{ mr: 2, color: '#94AF9F', display: { md: 'none' } }}
+            sx={{ mr: 2, color: 'text.primary', display: { md: 'none' } }}
           >
             <MenuIcon />
           </IconButton>
@@ -165,7 +166,7 @@ function Header (props) {
               <Typography
                 variant='h5'
                 fontWeight={'bold'}
-                sx={{ color: '#94AF9F', textShadow: '1px 2px 5px #F9F5EB' }}
+                sx={{ color: 'text.primary' }}
               >
                 Color Gallery
               </Typography>
@@ -181,11 +182,12 @@ function Header (props) {
                   <NavLink
                     key={item.name}
                     className='navLink'
+                    end={item.pathName === ''}
                     to={`/${item.pathName}`}
                   >
                     <Button
                       key={item.name}
-                      style={{ color: '#748c7e', fontWeight: '1000' }}
+                      sx={{ color: 'text.primary', fontWeight: 700 }}
                     >
                       {item.name}
                     </Button>
@@ -196,7 +198,7 @@ function Header (props) {
           <Toolbar sx={{ display: 'flex', justifyContent: 'flex-end' }}>
             <Search>
               <SearchIconWrapper>
-                <SearchIcon sx={{ color: 'white' }} />
+                <SearchIcon sx={{ color: 'text.primary' }} />
               </SearchIconWrapper>
               <StyledInputBase
                 id='inputField'
@@ -210,7 +212,7 @@ function Header (props) {
             <Button
               onClick={goToSearchResult}
               variant='contained'
-              sx={{ marginLeft: '7px', color: '#748c7e' }}
+              sx={{ marginLeft: '7px' }}
             >
               Search
             </Button>
@@ -229,7 +231,7 @@ function Header (props) {
                   <span style={{ color: '#000000' }}>
                     <AccountCircleIcon
                       fontSize='large'
-                      sx={{ marginTop: '10px', color: '#94AF9F' }}
+                      sx={{ marginTop: '10px', color: 'text.primary' }}
                     />
                    
                   </span>

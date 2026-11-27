@@ -4,3 +4,10 @@
   font-weight: bold;
   color:black
 }
+
+.navLink[aria-current='page'] .MuiButton-root,
+.navLink[aria-current='page'] .MuiListItemText-primary {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
