@@ -213,7 +213,7 @@ export default function SingleImage ({ token }) {
                     justifyContent: 'center'
                   }}
                 >
-                  <Button onClick={handleClose} sx={{ alignSelf: 'flex-end', color: 'text.primary' }}>
+                  <Button autoFocus onClick={handleClose} sx={{ alignSelf: 'flex-end', color: 'text.primary' }}>
                     Close
                   </Button>
                   <img

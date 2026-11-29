@@ -1,11 +1,15 @@
 
-:focus-visible,
+:where(a[href], button, input, select, textarea, summary, canvas[tabindex]):focus-visible,
 input.MuiInputBase-input:focus-visible,
 .react-tabs__tab[role="tab"]:focus-visible,
 .MuiButtonBase-root.Mui-focusVisible {
   outline: 2px solid #293720;
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #fff;
+}
+
+.MuiMenuItem-root.Mui-focusVisible,
+.MuiListItemButton-root.Mui-focusVisible {
+  outline-offset: -2px;
 }
 
 .skip-link {

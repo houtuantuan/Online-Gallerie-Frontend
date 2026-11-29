@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { store } from '../redux/store'
@@ -29,10 +29,14 @@ test('the artwork image opens the enlargement dialog', async () => {
 
   const trigger = await screen.findByRole('button', { name: 'Enlarge Pond' })
   expect(trigger.tagName).toBe('BUTTON')
+  act(() => trigger.focus())
   fireEvent.click(within(trigger).getByRole('img', { name: 'Pond' }))
 
   const dialog = screen.getByRole('dialog', { name: 'Enlarged view of Pond' })
   expect(within(dialog).getByRole('img', { name: 'Pond' }).getAttribute('src')).toBe('/pond.jpg')
-  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+  const close = within(dialog).getByRole('button', { name: 'Close' })
+  expect(document.activeElement).toBe(close)
+  fireEvent.keyDown(close, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
+  expect(document.activeElement).toBe(trigger)
 })

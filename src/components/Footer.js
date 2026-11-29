@@ -1,7 +1,6 @@
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
 import FacebookIcon from '@mui/icons-material/Facebook';
-import InstagramIcon from '@mui/icons-material/Instagram';
 import { Typography, Box, Container } from '@mui/material';
 
 
@@ -16,10 +15,9 @@ function Copyright() {
 function SocialLinks() {
     return (
       <div className='sociallinks'>
-      <a href="https://github.com" aria-label="GitHub"><GitHubIcon /></a>
-      <a href="https://linkedin.com" aria-label="LinkedIn"><LinkedInIcon /></a>
+      <a href="https://github.com/houtuantuan" aria-label="GitHub"><GitHubIcon /></a>
+      <a href="https://www.linkedin.com/in/xiaoyanhouwebdeveloper/" aria-label="LinkedIn"><LinkedInIcon /></a>
       <a href='https://facebook.com' aria-label="Facebook"><FacebookIcon /></a>
-      <a href='https://instagram.com' aria-label="Instagram"><InstagramIcon /></a>
       </div>
     );
 }
