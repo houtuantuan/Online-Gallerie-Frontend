@@ -1,0 +1,38 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { Provider } from 'react-redux'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { store } from '../redux/store'
+import SingleImage from './SingleImage'
+
+const originalFetch = global.fetch
+
+afterEach(() => {
+  global.fetch = originalFetch
+})
+
+test('the artwork image opens the enlargement dialog', async () => {
+  const artwork = { _id: 'pond', title: 'Pond', primaryImage: '/pond.jpg' }
+  global.fetch = jest.fn(async url => {
+    if (url.endsWith('/gallery/pond')) return { json: async () => artwork }
+    throw new Error('Palette service unavailable')
+  })
+
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={['/gallery/pond']}>
+        <Routes>
+          <Route path='/gallery/:_id' element={<SingleImage />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>
+  )
+
+  const trigger = await screen.findByRole('button', { name: 'Enlarge Pond' })
+  expect(trigger.tagName).toBe('BUTTON')
+  fireEvent.click(within(trigger).getByRole('img', { name: 'Pond' }))
+
+  const dialog = screen.getByRole('dialog', { name: 'Enlarged view of Pond' })
+  expect(within(dialog).getByRole('img', { name: 'Pond' }).getAttribute('src')).toBe('/pond.jpg')
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Close' }))
+  expect(screen.queryByRole('dialog')).toBeNull()
+})

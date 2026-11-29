@@ -172,19 +172,21 @@ export default function SingleImage ({ token }) {
               borderWidth: '15px'
             }}
           >
-            <CardActionArea>
-              {image && (
-                <>
-                  <CardMedia
-                    component='img'
-                    width='auto'
-                    height='400'
-                    image={image.primaryImage}
-                    alt={image.title}
-                  />
-                </>
-              )}
-            </CardActionArea>
+            {image && (
+              <CardActionArea
+                onClick={handleOpen}
+                aria-label={`Enlarge ${image.title || 'artwork'}`}
+                aria-haspopup='dialog'
+              >
+                <CardMedia
+                  component='img'
+                  width='auto'
+                  height='400'
+                  image={image.primaryImage}
+                  alt={image.title}
+                />
+              </CardActionArea>
+            )}
             {image && (
               <Modal
                 open={open}
