@@ -79,8 +79,7 @@ export default function OverviewByTime ({ yearRange }) {
                         backgroundImage: `url(${item.primaryImageSmall})`,
                         display: 'flex',
                         justifyContent: 'center',
-                        boxShadow: 'grey 0px 7px 29px 0px',
-                        borderRadius: '25px'
+                        boxShadow: 'grey 0px 7px 29px 0px'
                       }}
                     ></Box>
                   </Link>

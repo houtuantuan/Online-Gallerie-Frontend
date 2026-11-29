@@ -1,5 +1,6 @@
 import React from 'react'
-import Grid from '@mui/material/Grid'
+import { Box, Button, Grid } from '@mui/material'
+import { Link } from 'react-router-dom'
 import '../css/overview.css'
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs'
 // import 'react-tabs/style/react-tabs.css'
@@ -19,6 +20,11 @@ export default function Overview () {
   return (
     <>
       <h1 className='visually-hidden'>Explore artworks by period</h1>
+      <Box sx={{ textAlign: 'center', mt: 3 }}>
+        <Button component={Link} to='/gallery/search' variant='contained'>
+          Search by meaning
+        </Button>
+      </Box>
       <Tabs
         className='react-tabs gallery-timeline'
         onSelect={handleSelect}
