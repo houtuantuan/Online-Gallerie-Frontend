@@ -13,7 +13,7 @@ function meaningSearchPath (description) {
   return `/gallery/search?${new URLSearchParams({ meaning: description })}`
 }
 
-export default function SemanticSearch ({ initialDescription = '', onHomePage = false }) {
+export default function SemanticSearch ({ initialDescription = '', onHomePage = false, showExamples = false }) {
   const navigate = useNavigate()
   const id = useId()
   const headingId = `${id}-heading`
@@ -132,7 +132,7 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
           Search
         </Button>
       </Box>
-      {onHomePage && (
+      {(onHomePage || (showExamples && !loading && !items.length)) && (
         <Box component='section' aria-labelledby={`${id}-examples`} sx={{ mt: 2 }}>
           <Typography id={`${id}-examples`} component='h2' variant='subtitle1' sx={{ mb: 1 }}>
             Try a search

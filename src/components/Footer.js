@@ -36,15 +36,11 @@ function SocialLinks() {
 
 export default function StickyFooter() {
   return (
-    <Container component='footer' className='footer'>
-          <Box>
-          <SocialLinks />
-          </Box>
-          <Box>
-          <Copyright />
-          </Box>
-         
-     </Container>
-    );
-  }
-  
+    <Box component="footer" className="footer">
+      <Container className="footer-content">
+        <SocialLinks />
+        <Copyright />
+      </Container>
+    </Box>
+  );
+}

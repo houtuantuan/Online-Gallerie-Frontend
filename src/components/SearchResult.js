@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
-import { Box, Typography } from '@mui/material'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Box, Button, Container, Typography } from '@mui/material'
 import PaintingResults from './PaintingResults'
 import SemanticSearch from './SemanticSearch'
 
@@ -38,13 +38,25 @@ export default function SearchResult () {
     search()
     return () => controller.abort()
   }, [searchInput])
+
+  const isLanding = !searchInput && !description
+
   return (
-    <>
-      <Box margin={{ xs: 5, sm: 5, md: 5 }}>
-        <Typography component='h1' variant='h4' sx={{ margin: '1em' }}>
+    <Container maxWidth='lg' sx={{ pt: { xs: 4, md: 6 } }}>
+      <Box sx={{ width: { xs: '100%', md: '83.333%' }, mx: 'auto' }}>
+        <Typography component='h1' variant='h4' sx={{ mb: 2 }}>
           Search artworks
         </Typography>
-        <SemanticSearch key={searchParams.toString()} initialDescription={description} />
+        {isLanding && (
+          <Typography sx={{ mb: 3, maxWidth: '56ch' }}>
+            Describe a scene, color, or mood you remember, or start with one of the examples below.
+          </Typography>
+        )}
+        <SemanticSearch
+          key={searchParams.toString()}
+          initialDescription={description}
+          showExamples={isLanding}
+        />
         {searchInput && (
           <Box component='section' aria-labelledby='title-search-heading'>
             <Typography id='title-search-heading' component='h2' variant='h5'>
@@ -54,7 +66,12 @@ export default function SearchResult () {
             <PaintingResults items={items} />
           </Box>
         )}
+        {isLanding && (
+          <Button component={Link} to='/gallery' sx={{ color: 'text.primary', textDecoration: 'underline' }}>
+            Browse artworks by period
+          </Button>
+        )}
       </Box>
-    </>
+    </Container>
   )
 }

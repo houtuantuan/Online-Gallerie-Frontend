@@ -43,7 +43,8 @@ test('sends the trimmed description and displays results in server order', async
   expect(Object.fromEntries(url.searchParams)).toEqual({ q: 'water & trees', limit: '10' })
 
   finish(response([{ _id: 'z', title: 'Water' }, { _id: 'a', title: 'Trees' }], 'semantic'))
-  const links = await screen.findAllByRole('link')
+  const resultsSection = screen.getByRole('region', { name: 'Search by meaning' })
+  const links = await within(resultsSection).findAllByRole('link')
   expect(links.map(link => link.getAttribute('href'))).toEqual(['/gallery/z', '/gallery/a'])
 })
 
