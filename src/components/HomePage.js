@@ -1,39 +1,28 @@
-/* eslint-disable no-template-curly-in-string */
-import React from "react";
-import {
-  Avatar,
-  Typography,
-  Container,
-  Grid,
-  Button,
-} from "@mui/material";
+import { Avatar, Box, Button, Container, Grid, ImageList, ImageListItem, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { LOCAL_STORAGE_YEAR_RANGE_KEY, YEAR_RANGES } from "../utils/constants";
-import ImageList from "@mui/material/ImageList";
-import ImageListItem from "@mui/material/ImageListItem";
-import Box from "@mui/material/Box";
 import SemanticSearch from "./SemanticSearch";
 
-export default function HomePage() {
-  const imageData = [
-    {
-      title: "Flower Garden and Bungalow",
-      url: "https://images.metmuseum.org/CRDImages/ad/original/DP-21451-001.jpg",
-    },
-    {
-      title: "Women Picking Olives",
-      url: "https://images.metmuseum.org/CRDImages/ep/original/DP-17161-001.jpg",
-    },
-    {
-      title: "Roses",
-      url: "https://images.metmuseum.org/CRDImages/ep/original/DP346475.jpg",
-    },
-    {
-      title: "Study in Black and Green (Oil Sketch)",
-      url: "https://images.metmuseum.org/CRDImages/ad/original/DP105798.jpg",
-    },
-  ];
+const featuredArtworks = [
+  {
+    title: "Flower Garden and Bungalow",
+    url: "https://images.metmuseum.org/CRDImages/ad/original/DP-21451-001.jpg",
+  },
+  {
+    title: "Women Picking Olives",
+    url: "https://images.metmuseum.org/CRDImages/ep/original/DP-17161-001.jpg",
+  },
+  {
+    title: "Roses",
+    url: "https://images.metmuseum.org/CRDImages/ep/original/DP346475.jpg",
+  },
+  {
+    title: "Study in Black and Green (Oil Sketch)",
+    url: "https://images.metmuseum.org/CRDImages/ad/original/DP105798.jpg",
+  },
+];
 
+export default function HomePage() {
   const handleClick = (index) => {
     localStorage.setItem(LOCAL_STORAGE_YEAR_RANGE_KEY, index);
   };
@@ -50,7 +39,6 @@ export default function HomePage() {
         <Grid
           container
           mt={10}
-          // ColumnSpace={{ xs: 2, md: 3, lg: 5 }}
           sx={{ display: "flex", justifyContent: "center" }}
         >
           <Grid item xs={12} md={5}>
@@ -77,7 +65,7 @@ export default function HomePage() {
           </Grid>
           <Grid item xs={12} md={5}>
             <ImageList variant="masonry" cols={3} gap={8}>
-              {imageData.map((item) => (
+              {featuredArtworks.map((item) => (
                 <ImageListItem key={item.url}>
                   <img src={item.url} alt={item.title} loading="lazy" />
                 </ImageListItem>
@@ -143,15 +131,6 @@ export default function HomePage() {
           </Grid>
         </Grid>
       </Container>
-      {/* <Box>
-        <Container maxWidth='sm'>
-          <Typography variant='body2'>
-            <a href='/public/dsgvo.html'>Datenschutzbestimmungen</a>
-          </Typography>
-          <Copyright />
-          <a href='/public/imprint.html'>Impressum</a>
-        </Container>
-      </Box> */}
     </>
   );
 }

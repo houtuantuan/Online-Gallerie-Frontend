@@ -18,14 +18,13 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
   const id = useId()
   const headingId = `${id}-heading`
   const [query, setQuery] = useState(initialDescription)
-  const [items, setItems] = useState([])
-  const [searchMode, setSearchMode] = useState(null)
+  const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [descriptionError, setDescriptionError] = useState(false)
-  const [completed, setCompleted] = useState(false)
   const pending = useRef(null)
   const descriptionInput = useRef(null)
+  const items = result?.items ?? []
 
   const search = useCallback(async description => {
     if (pending.current) return
@@ -35,9 +34,7 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
     setLoading(true)
     setDescriptionError(false)
     setError('')
-    setItems([])
-    setSearchMode(null)
-    setCompleted(false)
+    setResult(null)
 
     try {
       const params = new URLSearchParams({ q: description, limit: '10' })
@@ -47,11 +44,9 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
       )
       if (!response.ok) throw new Error(`Search failed (${response.status}).`)
 
-      const results = await response.json()
+      const items = await response.json()
       if (controller.signal.aborted) return
-      setItems(results)
-      setSearchMode(response.headers.get('X-Search-Mode'))
-      setCompleted(true)
+      setResult({ items, mode: response.headers.get('X-Search-Mode') })
     } catch (error) {
       if (!controller.signal.aborted) setError(error.message)
     } finally {
@@ -128,7 +123,7 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
           }}
           sx={{ flex: '1 1 18rem', minWidth: 0, maxWidth: 520 }}
         />
-        <Button type='submit' variant='contained' disabled={loading} sx={{ minHeight: 56 }}>
+        <Button type='submit' variant='contained' disableElevation disabled={loading} sx={{ minHeight: 56, fontWeight: 'bold' }}>
           Search
         </Button>
       </Box>
@@ -155,13 +150,13 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
       {error && <Alert severity='error'>{error}</Alert>}
       <Box role='status' sx={{ mb: 2 }}>
         {loading && <Typography>Searching…</Typography>}
-        {completed && searchMode === 'title' && (
+        {result?.mode === 'title' && (
           <Typography>Showing title matches because search by meaning is unavailable.</Typography>
         )}
-        {completed && !items.length && (
+        {result && !items.length && (
           <Typography>No paintings found. Try a different description.</Typography>
         )}
-        {completed && items.length > 0 && (
+        {items.length > 0 && (
           <span className='visually-hidden'>{items.length} paintings found.</span>
         )}
       </Box>

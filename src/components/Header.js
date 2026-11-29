@@ -220,7 +220,8 @@ function Header (props) {
             <Button
               type='submit'
               variant='contained'
-              sx={{ marginLeft: '7px' }}
+              disableElevation
+              sx={{ marginLeft: '7px', fontWeight: 'bold' }}
             >
               Search
             </Button>

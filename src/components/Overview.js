@@ -1,5 +1,5 @@
-import React from 'react'
-import { Box, Button, Grid } from '@mui/material'
+import { useEffect } from 'react'
+import { Box, Button, Grid, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import '../css/overview.css'
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs'
@@ -8,6 +8,12 @@ import OverviewByTime from './OverviewByTime'
 import {LOCAL_STORAGE_YEAR_RANGE_KEY, YEAR_RANGES} from '../utils/constants'
 
 export default function Overview () {  
+
+  useEffect(() => {
+    const previousTitle = document.title
+    document.title = 'Explore artworks by period | Color Gallery'
+    return () => { document.title = previousTitle }
+  }, [])
 
   const previousYearRangeIndex = localStorage.getItem(
     LOCAL_STORAGE_YEAR_RANGE_KEY
@@ -19,9 +25,14 @@ export default function Overview () {
 
   return (
     <>
-      <h1 className='visually-hidden'>Explore artworks by period</h1>
-      <Box sx={{ textAlign: 'center', mt: 3 }}>
-        <Button component={Link} to='/gallery/search' variant='contained'>
+      <Box sx={{ textAlign: 'center', mt: { xs: 4, md: 6 }, px: 2 }}>
+        <Typography component='h1' variant='h4' sx={{ mb: 1 }}>
+          Explore artworks by period
+        </Typography>
+        <Typography id='gallery-timeline-instructions' sx={{ mb: 2 }}>
+          Choose a year range to browse artworks from that period.
+        </Typography>
+        <Button component={Link} to='/gallery/search' variant='contained' disableElevation sx={{ fontWeight: 'bold' }}>
           Search by meaning
         </Button>
       </Box>
@@ -36,7 +47,11 @@ export default function Overview () {
           //   columns={{ xs: 4, sm: 8, md: 10, lg: 12 }}
           sx={{ display: 'flex', justifyContent: 'center' }}
         >
-          <TabList className='react-tabs__tab-list gallery-timeline-tabs' aria-label='Artwork by period'>
+          <TabList
+            className='react-tabs__tab-list gallery-timeline-tabs'
+            aria-label='Year range'
+            aria-describedby='gallery-timeline-instructions'
+          >
             {YEAR_RANGES.map((el, i) => {
               return <Tab key={i} aria-label={`${el.beginYear} to ${el.endYear}`}>{el.beginYear.toString()}</Tab>
             })}
