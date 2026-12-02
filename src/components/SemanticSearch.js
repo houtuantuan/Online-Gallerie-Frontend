@@ -110,11 +110,10 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
       >
         <TextField
           id={`${id}-description`}
-          label='Describe a painting'
           placeholder='e.g. a quiet scene beside water'
           value={query}
           inputRef={descriptionInput}
-          inputProps={{ maxLength: 250 }}
+          inputProps={{ maxLength: 250, 'aria-label': 'Describe a painting' }}
           error={descriptionError}
           helperText={descriptionError ? 'Enter a painting description.' : undefined}
           onChange={event => {
