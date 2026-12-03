@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { Alert, Box, Button, TextField, Typography } from '@mui/material'
+import { Alert, Box, Button, LinearProgress, TextField, Typography } from '@mui/material'
 import { Link, useNavigate } from 'react-router-dom'
 import PaintingResults from './PaintingResults'
 
@@ -90,6 +90,7 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
     >
       <Typography
         id={headingId}
+        className={onHomePage ? undefined : 'visually-hidden'}
         component={onHomePage ? 'h1' : 'h2'}
         variant={onHomePage ? 'h3' : 'h5'}
         sx={{ mb: 2, ...(onHomePage && { fontSize: { xs: '2rem', md: '2.5rem' } }) }}
@@ -120,7 +121,7 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
             setQuery(event.target.value)
             setDescriptionError(false)
           }}
-          sx={{ flex: '1 1 18rem', minWidth: 0, maxWidth: 520 }}
+          sx={{ flex: onHomePage ? '1 1 18rem' : '1 1 0', minWidth: 0, maxWidth: onHomePage ? 520 : undefined }}
         />
         <Button type='submit' variant='contained' disableElevation disabled={loading} sx={{ minHeight: 56, fontWeight: 'bold' }}>
           {onHomePage ? 'Search' : 'Find paintings'}
@@ -156,10 +157,18 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
           <Typography>No paintings found. Try a different description.</Typography>
         )}
         {items.length > 0 && (
-          <span className='visually-hidden'>{items.length} paintings found.</span>
+          <Typography fontWeight={700}>
+            {items.length} {items.length === 1 ? 'painting' : 'paintings'} found
+          </Typography>
         )}
       </Box>
-      <PaintingResults items={items} />
+      {loading && (
+        <LinearProgress
+          aria-label='Searching for paintings'
+          sx={{ mb: 2, '& .MuiLinearProgress-bar': { bgcolor: 'text.primary' }, '@media (prefers-reduced-motion: reduce)': { display: 'none' } }}
+        />
+      )}
+      <PaintingResults items={items} loading={loading} />
     </Box>
   )
 }

@@ -12,6 +12,7 @@ import {
   createSearchParams,
   Link,
   NavLink,
+  useMatch,
   useNavigate
 } from 'react-router-dom'
 import '../css/navLink.css'
@@ -68,11 +69,12 @@ const StyledInputBase = styled(InputBase)(({ theme }) => ({
 
 function Header (props) {
   const { window, isAuthenticated, user, logOut } = props
+  const isSearchPage = Boolean(useMatch('/gallery/search'))
 
   const initialState = [
     { name: 'Home', pathName: '', tag: 'home' },
     { name: 'Explore', pathName: 'gallery' },
-    { name: 'Drawing board', pathName: 'canvas' },
+    { name: 'Find a painting', pathName: 'gallery/search' },
     { name: 'Sign In', pathName: 'signin', tag: 'signIn' },
     { name: 'Sign Up', pathName: 'signup', tag: 'signUp' }
   ]
@@ -113,7 +115,7 @@ function Header (props) {
                 <ListItemButton
                   component={NavLink}
                   className='navLink'
-                  end={item.pathName === ''}
+                  end={item.pathName === '' || (isSearchPage && item.pathName === 'gallery')}
                   to={`/${item.pathName}`}
                   onClick={handleDrawerToggle}
                   sx={{ textAlign: 'center' }}
@@ -183,7 +185,7 @@ function Header (props) {
                     component={NavLink}
                     key={item.name}
                     className='navLink'
-                    end={item.pathName === ''}
+                    end={item.pathName === '' || (isSearchPage && item.pathName === 'gallery')}
                     to={`/${item.pathName}`}
                     sx={{ color: 'text.primary', fontWeight: 700 }}
                   >

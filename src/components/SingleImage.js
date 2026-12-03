@@ -141,122 +141,100 @@ export default function SingleImage ({ token }) {
   return (
     <Box>
       <h1 className='visually-hidden'>{image?.title || 'Artwork details'}</h1>
-      <Grid
-        flexWrap
-        container
-        mt={5}
-        columnSpacing={{ xs: 1, sm: 2, md: 3 }}
-        // columns={{ xs: 4, sm: 8, md: 10, lg: 10 }}
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center'
-        }}
-      >
-        <Grid
-          item
-          xs={12}
-          md={12}
+      <Container maxWidth='md' sx={{ mt: 5 }}>
+        <Box
           sx={{
-            maxWidth: 375,
-            // border: 'solid pink',
-            display: 'flex'
+            display: 'grid',
+            gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+            gridTemplateAreas: { xs: '"painting" "guide"', md: '"guide painting"' },
+            alignItems: 'start',
+            gap: { xs: 3, md: 5 }
           }}
-          justifyContent={{ xs: 'center' }}
         >
-          <Card
-            sx={{
-              // maxWidth: 400,
-              // maxHeight: 500,
-              border: 'solid',
-              borderColor: '#F1F6F9',
-              borderWidth: '15px'
-            }}
-          >
-            {image && (
-              <CardActionArea
-                onClick={handleOpen}
-                aria-label={`Enlarge ${image.title || 'artwork'}`}
-                aria-haspopup='dialog'
-              >
-                <CardMedia
-                  component='img'
-                  width='auto'
-                  height='400'
-                  image={image.primaryImage}
-                  alt={image.title}
-                />
-              </CardActionArea>
-            )}
-            {image && (
-              <Modal
-                open={open}
-                onClose={handleClose}
-                sx={{ display: 'flex', justifyContent: 'center' }}
-              >
-                <Box
-                  role='dialog'
-                  aria-modal='true'
-                  aria-label={image.title ? `Enlarged view of ${image.title}` : 'Enlarged artwork'}
-                  sx={{
-                    // transform: 'translate(-50%, -50%)',
-                    maxHeight: '90vh',
-                    height: 750,
-                    maxWidth: '80vw',
-                    width: 'auto',
-                    bgcolor: 'background.paper',
-                    border: '2px solid #000',
-
-                    boxShadow: 24,
-                    p: 2,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'center'
-                  }}
+          <Box sx={{ gridArea: 'painting', maxWidth: 375, mx: 'auto', minWidth: 0 }}>
+            <Card
+              sx={{
+                // maxWidth: 400,
+                // maxHeight: 500,
+                border: 'solid',
+                borderColor: '#F1F6F9',
+                borderWidth: '15px'
+              }}
+            >
+              {image && (
+                <CardActionArea
+                  onClick={handleOpen}
+                  aria-label={`Enlarge ${image.title || 'artwork'}`}
+                  aria-haspopup='dialog'
                 >
-                  <Button autoFocus onClick={handleClose} sx={{ alignSelf: 'flex-end', color: 'text.primary' }}>
-                    Close
-                  </Button>
-                  <img
-                    style={{ minHeight: 0, maxWidth: '100%', objectFit: 'contain' }}
+                  <CardMedia
+                    component='img'
+                    width='auto'
+                    height='400'
+                    image={image.primaryImage}
                     alt={image.title}
-                    src={image.primaryImage}
                   />
-                </Box>
-              </Modal>
-            )}
-          </Card>
-        </Grid>
-      </Grid>
-      {/* zomm in icon */}
-      <Grid
-        item
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          marginTop: '1em',
-          flexDirection: 'column'
-        }}
-      >
-        <Box sx={{ display: 'flex' }}>
-          <IconButton aria-label='Enlarge artwork' onClick={handleOpen} disabled={!image}>
-            <ZoomInIcon />
-          </IconButton>
-          <IconButton aria-label='Favorite artwork' aria-pressed={liked} onClick={handleFavorite} sx={{ color: 'black' }}>
-            {liked ? (
-              <FavoriteIcon sx={{ color: '#ad4f39' }}></FavoriteIcon>
-            ) : (
-              <FavoriteBorderIcon />
-            )}
-          </IconButton>
+                </CardActionArea>
+              )}
+              {image && (
+                <Modal
+                  open={open}
+                  onClose={handleClose}
+                  sx={{ display: 'flex', justifyContent: 'center' }}
+                >
+                  <Box
+                    role='dialog'
+                    aria-modal='true'
+                    aria-label={image.title ? `Enlarged view of ${image.title}` : 'Enlarged artwork'}
+                    sx={{
+                      // transform: 'translate(-50%, -50%)',
+                      maxHeight: '90vh',
+                      height: 750,
+                      maxWidth: '80vw',
+                      width: 'auto',
+                      bgcolor: 'background.paper',
+                      border: '2px solid #000',
+
+                      boxShadow: 24,
+                      p: 2,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center'
+                    }}
+                  >
+                    <Button autoFocus onClick={handleClose} sx={{ alignSelf: 'flex-end', color: 'text.primary' }}>
+                      Close
+                    </Button>
+                    <img
+                      style={{ minHeight: 0, maxWidth: '100%', objectFit: 'contain' }}
+                      alt={image.title}
+                      src={image.primaryImage}
+                    />
+                  </Box>
+                </Modal>
+              )}
+            </Card>
+            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
+              <IconButton aria-label='Enlarge artwork' onClick={handleOpen} disabled={!image}>
+                <ZoomInIcon />
+              </IconButton>
+              <IconButton aria-label='Favorite artwork' aria-pressed={liked} onClick={handleFavorite} sx={{ color: 'black' }}>
+                {liked ? (
+                  <FavoriteIcon sx={{ color: '#ad4f39' }}></FavoriteIcon>
+                ) : (
+                  <FavoriteBorderIcon />
+                )}
+              </IconButton>
+            </Box>
+          </Box>
+          {image?._id === _id && (
+            <Box sx={{ gridArea: 'guide', minWidth: 0 }}>
+              <GalleryGuide key={_id} painting={image} />
+            </Box>
+          )}
         </Box>
-
-        <Divider
-          sx={{ width: '80%', marginTop: '3em' }}
-          variant='middle'
-        ></Divider>
-      </Grid>
-
+        <Divider sx={{ mt: 3 }} />
+      </Container>
       {/* artwork details and color panel */}
       <Grid
         container
@@ -418,11 +396,6 @@ export default function SingleImage ({ token }) {
           </Grid>
         )}
       </Grid>
-      {image?._id === _id && (
-        <Container maxWidth='md' sx={{ mt: 5 }}>
-          <GalleryGuide key={_id} painting={image} />
-        </Container>
-      )}
     </Box>
   )
 }

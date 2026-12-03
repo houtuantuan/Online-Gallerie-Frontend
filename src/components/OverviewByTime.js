@@ -42,12 +42,11 @@ export default function OverviewByTime ({ yearRange }) {
         next={getMorePost}
         hasMore={hasMore}
         loader={null}
+        style={{ overflow: 'visible' }}
       >
         <ScrollToTop />
-        <Box sx={{ width: 'calc(100% - 2rem)', maxWidth: '83rem', mx: 'auto', my: 5 }}>
-          <PaintingResults items={items} />
-        </Box>
-        <Box sx={{ textAlign: 'center', mb: 4 }}>
+        <PaintingResults items={items} wide />
+        <Box sx={{ textAlign: 'center', my: 3 }}>
           <p role='status'>{status}</p>
           {loadFailed && (
             <Button variant='contained' onClick={getMorePost}>

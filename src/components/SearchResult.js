@@ -48,9 +48,11 @@ export default function SearchResult () {
         <Typography component='h1' variant='h4' sx={{ mb: 2 }}>
           Search artworks
         </Typography>
-        <Typography sx={{ mb: 2 }}>
-          Describe the scene, colors, or mood you remember.
-        </Typography>
+        {isLanding && (
+          <Typography sx={{ mb: 2 }}>
+            Describe the scene, colors, or mood you remember.
+          </Typography>
+        )}
         <SemanticSearch key={queryKey} initialDescription={description} showExamples={isLanding} />
         {searchInput && (
           <Box component='section' aria-labelledby='title-search-heading'>

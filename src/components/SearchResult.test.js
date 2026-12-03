@@ -37,6 +37,7 @@ test('sends the trimmed description and displays results in server order', async
   fireEvent.submit(form)
 
   expect(screen.getByText('Searching…')).toBeTruthy()
+  expect(screen.getByRole('progressbar', { name: 'Searching for paintings' }).hasAttribute('aria-valuenow')).toBe(false)
   expect(within(form).getByRole('button', { name: 'Find paintings' }).disabled).toBe(true)
   const url = new URL(global.fetch.mock.calls[0][0], 'http://localhost')
   expect(url.pathname).toMatch(/\/gallery\/semantic-search$/)
@@ -46,6 +47,7 @@ test('sends the trimmed description and displays results in server order', async
   const resultsSection = screen.getByRole('region', { name: 'Search by meaning' })
   const links = await within(resultsSection).findAllByRole('link')
   expect(links.map(link => link.getAttribute('href'))).toEqual(['/gallery/z', '/gallery/a'])
+  expect(screen.queryByRole('progressbar', { name: 'Searching for paintings' })).toBeNull()
 })
 
 test('keeps title search separate and explains a title fallback', async () => {

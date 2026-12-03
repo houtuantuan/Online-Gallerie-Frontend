@@ -1,5 +1,5 @@
 .infoParent {
-  width: min(20rem, 80vw);
+  min-width: 0;
 }
 
 .center-cropped {
@@ -42,21 +42,41 @@
 }
 
 .gallery-timeline .gallery-timeline-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.5rem;
-  width: min(90vw, 52rem);
-  margin: 4rem auto 1rem;
-  padding: 0.5rem;
+  margin: 0 0 2rem;
+  padding: 0;
   border: 0;
+}
+
+@media (min-width: 360px) {
+  .gallery-timeline .gallery-timeline-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 600px) {
+  .gallery-timeline .gallery-timeline-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .gallery-timeline .gallery-timeline-tabs {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
 }
 
 .gallery-timeline .react-tabs__tab {
   position: relative;
   bottom: auto;
-  display: inline-block;
-  padding: 0.65rem 0.9rem;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0.45rem 0.2rem;
+  text-align: center;
+  font-size: 0.875rem;
   border: 1px solid #687653;
   border-radius: 0.4rem;
   background: #f2f4e8;

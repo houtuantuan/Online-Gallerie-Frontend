@@ -39,4 +39,9 @@ test('submitting the search form preserves punctuation in the query', () => {
   fireEvent.submit(search)
 
   expect(screen.getByRole('heading', { name: 'red & blue' })).toBeTruthy()
+  const navigation = screen.getByRole('navigation', { name: 'Main navigation' })
+  const findPainting = within(navigation).getByRole('link', { name: 'Find a painting' })
+  expect(findPainting.getAttribute('href')).toBe('/gallery/search')
+  expect(findPainting.getAttribute('aria-current')).toBe('page')
+  expect(within(navigation).getByRole('link', { name: 'Explore' }).hasAttribute('aria-current')).toBe(false)
 })
