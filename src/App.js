@@ -78,7 +78,7 @@ function App () {
             />
             <Route
               path='/gallery/:_id'
-              element={<SingleImage token={token} />}
+              element={<SingleImage key={pathname} token={token} />}
               theme={theme}
             />
             <Route

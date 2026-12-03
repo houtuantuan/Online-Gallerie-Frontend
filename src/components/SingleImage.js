@@ -1,3 +1,4 @@
+import GalleryGuide from './GalleryGuide'
 import { getContrastRatio } from '@mui/material/styles'
 import React from 'react'
 import { useParams } from 'react-router-dom'
@@ -417,6 +418,11 @@ export default function SingleImage ({ token }) {
           </Grid>
         )}
       </Grid>
+      {image?._id === _id && (
+        <Container maxWidth='md' sx={{ mt: 5 }}>
+          <GalleryGuide key={_id} painting={image} />
+        </Container>
+      )}
     </Box>
   )
 }

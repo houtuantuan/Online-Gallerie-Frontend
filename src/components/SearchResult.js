@@ -7,6 +7,7 @@ import SemanticSearch from './SemanticSearch'
 export default function SearchResult () {
   const [searchParams] = useSearchParams()
   const [items, setItems] = useState([])
+  const queryKey = searchParams.toString()
 
   const searchInput = searchParams.get('q')
   const description = (searchParams.get('meaning') || '').trim()
@@ -47,16 +48,10 @@ export default function SearchResult () {
         <Typography component='h1' variant='h4' sx={{ mb: 2 }}>
           Search artworks
         </Typography>
-        {isLanding && (
-          <Typography sx={{ mb: 3, maxWidth: '56ch' }}>
-            Describe a scene, color, or mood you remember, or start with one of the examples below.
-          </Typography>
-        )}
-        <SemanticSearch
-          key={searchParams.toString()}
-          initialDescription={description}
-          showExamples={isLanding}
-        />
+        <Typography sx={{ mb: 2 }}>
+          Describe the scene, colors, or mood you remember.
+        </Typography>
+        <SemanticSearch key={queryKey} initialDescription={description} showExamples={isLanding} />
         {searchInput && (
           <Box component='section' aria-labelledby='title-search-heading'>
             <Typography id='title-search-heading' component='h2' variant='h5'>

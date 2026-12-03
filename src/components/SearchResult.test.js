@@ -37,7 +37,7 @@ test('sends the trimmed description and displays results in server order', async
   fireEvent.submit(form)
 
   expect(screen.getByText('Searching…')).toBeTruthy()
-  expect(within(form).getByRole('button', { name: 'Search' }).disabled).toBe(true)
+  expect(within(form).getByRole('button', { name: 'Find paintings' }).disabled).toBe(true)
   const url = new URL(global.fetch.mock.calls[0][0], 'http://localhost')
   expect(url.pathname).toMatch(/\/gallery\/semantic-search$/)
   expect(Object.fromEntries(url.searchParams)).toEqual({ q: 'water & trees', limit: '10' })
@@ -112,4 +112,10 @@ test('a homepage example opens semantic results with its description', async () 
   expect(await screen.findByRole('link', { name: 'Pond' })).toBeTruthy()
   const url = new URL(global.fetch.mock.calls[0][0], 'http://localhost')
   expect(url.searchParams.get('q')).toBe('A quiet scene beside water')
+})
+
+test('the search page has one artwork search and no gallery guide', () => {
+  renderSearch()
+  expect(screen.getAllByRole('textbox')).toHaveLength(1)
+  expect(screen.queryByRole('heading', { name: 'Ask about this painting' })).toBeNull()
 })

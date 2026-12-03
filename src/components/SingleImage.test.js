@@ -27,6 +27,7 @@ test('the artwork image opens the enlargement dialog', async () => {
     </Provider>
   )
 
+  expect(await screen.findByRole('heading', { name: 'Ask about this painting' })).toBeTruthy()
   const trigger = await screen.findByRole('button', { name: 'Enlarge Pond' })
   expect(trigger.tagName).toBe('BUTTON')
   act(() => trigger.focus())

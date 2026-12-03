@@ -123,7 +123,7 @@ export default function SemanticSearch ({ initialDescription = '', onHomePage = 
           sx={{ flex: '1 1 18rem', minWidth: 0, maxWidth: 520 }}
         />
         <Button type='submit' variant='contained' disableElevation disabled={loading} sx={{ minHeight: 56, fontWeight: 'bold' }}>
-          Search
+          {onHomePage ? 'Search' : 'Find paintings'}
         </Button>
       </Box>
       {(onHomePage || (showExamples && !loading && !items.length)) && (
