@@ -2,13 +2,40 @@ import { useEffect, useRef, useState } from 'react'
 import { Alert, Box, Button, Link, TextField, Typography } from '@mui/material'
 import { apiRequest } from '../utils/apiRequest'
 
+const colorQuestion = 'What can I notice about the colors?'
+
 const suggestedQuestions = [
-  'What details should I look for?',
-  'What do we know about when and why it was made?',
-  'Which other paintings are similar?'
+  colorQuestion,
+  'Where does my eye go first?',
+  'What feeling does this scene give me?'
 ]
 
-export default function GalleryGuide ({ painting }) {
+function renderAnswerColors (text) {
+  const plainText = text.replace(/['`‘](#[0-9a-f]{6})['`’]/gi, '$1')
+  return plainText.split(/(#[0-9a-f]{6})(?![0-9a-f])/gi).map((part, index) =>
+    index % 2 ? (
+      <Box key={index} component='span' sx={{ whiteSpace: 'nowrap' }}>
+        {part}
+        <Box
+          component='span'
+          aria-hidden='true'
+          sx={{
+            display: 'inline-block',
+            width: '1em',
+            height: '1em',
+            marginInlineStart: '0.3em',
+            verticalAlign: '-0.12em',
+            backgroundColor: part,
+            border: '1px solid #293720',
+            borderRadius: '2px'
+          }}
+        />
+      </Box>
+    ) : part
+  )
+}
+
+export default function GalleryGuide ({ painting, palette = [] }) {
   const [question, setQuestion] = useState('')
   const [result, setResult] = useState(null)
   const [loading, setLoading] = useState(false)
@@ -32,9 +59,17 @@ export default function GalleryGuide ({ painting }) {
     setResult(null)
     setError('')
     try {
+      const body = { question: contextPrefix + text, painting_id: painting._id }
+      if (suggestedQuestions.includes(text)) {
+        body.question = text
+        body.perspective = 'guide'
+        const colors = palette.filter(color => /^#[0-9a-f]{6}$/i.test(color)).slice(0, 5)
+        if (colors.length) body.palette = colors
+      }
+
       const answer = await apiRequest('/gallery/ask', {
         method: 'POST',
-        body: { question: contextPrefix + text, painting_id: painting._id },
+        body,
         signal: controller.signal
       })
       if (!controller.signal.aborted) setResult(answer)
@@ -90,7 +125,7 @@ export default function GalleryGuide ({ painting }) {
           <>
             <Typography sx={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
               {result.answer.split(/\*\*([^*\n]+)\*\*/).map((part, index) =>
-                index % 2 ? <strong key={index}>{part}</strong> : part
+                index % 2 ? <strong key={index}>{renderAnswerColors(part)}</strong> : renderAnswerColors(part)
               )}
             </Typography>
             {result.sources.length > 0 && (
@@ -101,7 +136,7 @@ export default function GalleryGuide ({ painting }) {
                     <li key={source.number}>
                       [{source.number}]{' '}
                       {/^https?:\/\//i.test(source.url) ? (
-                        <Link href={source.url} target='_blank' rel='noreferrer'>{source.title || 'Untitled'}</Link>
+                        <Link href={source.url} target='_blank' rel='noreferrer' color='inherit'>{source.title || 'Untitled'}</Link>
                       ) : (source.title || 'Untitled')}
                     </li>
                   ))}

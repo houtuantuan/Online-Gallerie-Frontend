@@ -13,14 +13,14 @@ import {
   Box,
   Button,
   Divider,
-  Container
+  Container,
+  Link as MuiLink
 } from '@mui/material'
 import FavoriteIcon from '@mui/icons-material/Favorite'
-import  { Palette } from 'color-thief-react'
+import { getPalette } from 'color-thief-react'
 import List from '@mui/material/List'
 import ListItem from '@mui/material/ListItem'
 import ListItemText from '@mui/material/ListItemText'
-import {Link } from 'react-router-dom'
 import { addImage } from '../redux/itemSlice'
 import { addColor } from '../redux/colorSlice'
 
@@ -34,7 +34,8 @@ import { useDispatch } from 'react-redux'
 export default function SingleImage ({ token }) {
   const { _id } = useParams()
   const [image, setImage] = useState()
-  const [colorUrl, setColorUrl] = useState(null)
+  const [palette, setPalette] = useState([])
+  const [loadingPalette, setLoadingPalette] = useState(false)
   const [liked, setLiked] = useState(false)
   const dispatch = useDispatch()
   const [open, setOpen] = useState(false)
@@ -103,40 +104,49 @@ export default function SingleImage ({ token }) {
     }
   }
 
-  const fetchUrl = async () => {
-    try {
-      const data = await fetch(`${process.env.REACT_APP_BLOG_API}/gallery/color`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          url: image && image.primaryImage
-        })
-      })
-      const blob = await data.blob()
-                         
-      const colorUrl = URL.createObjectURL(blob)
-      setColorUrl(colorUrl)
-    } catch (e) {
-      // console.log(e)
-    }
-  }
-
-  const pickRef = image => {
-    dispatch(addImage(image || ''))
-  }
   useEffect(() => {
     fetchData()
     token && fetchFavorite()
   }, [])
 
+  const imageUrl = image?.primaryImage
+
   useEffect(() => {
-    fetchUrl()
-  }, [image])
+    if (!imageUrl) return
 
-  const Loading = () => <div>Loading...</div>
+    const controller = new AbortController()
+    setPalette([])
+    setLoadingPalette(true)
 
+    async function loadPalette () {
+      let objectUrl
+      try {
+        const response = await fetch(`${process.env.REACT_APP_BLOG_API}/gallery/color`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: imageUrl }),
+          signal: controller.signal
+        })
+        if (!response.ok) return
+        const blob = await response.blob()
+        if (controller.signal.aborted) return
+        objectUrl = URL.createObjectURL(blob)
+        const colors = await getPalette(objectUrl, 5, 'hex', 'Anonymous')
+        if (!controller.signal.aborted) {
+          setPalette(colors)
+          dispatch(addColor(colors))
+        }
+      } catch {
+        // The painting and guide remain available if color extraction fails.
+      } finally {
+        if (objectUrl) URL.revokeObjectURL(objectUrl)
+        if (!controller.signal.aborted) setLoadingPalette(false)
+      }
+    }
+
+    loadPalette()
+    return () => controller.abort()
+  }, [imageUrl, dispatch])
 
   return (
     <Box>
@@ -229,7 +239,7 @@ export default function SingleImage ({ token }) {
           </Box>
           {image?._id === _id && (
             <Box sx={{ gridArea: 'guide', minWidth: 0 }}>
-              <GalleryGuide key={_id} painting={image} />
+              <GalleryGuide key={_id} painting={image} palette={palette} />
             </Box>
           )}
         </Box>
@@ -304,94 +314,38 @@ export default function SingleImage ({ token }) {
                   />
                 </ListItem>
 
-                <ListItem>
-                  <ListItemText
-                    primary='Learn more'
-                    secondary={image.objectURL}
-                  />
-                </ListItem>
+                {/^https?:\/\//i.test(image.objectURL) && (
+                  <ListItem>
+                    <ListItemText
+                      primary='Learn more'
+                      secondary={
+                        <MuiLink href={image.objectURL} color='text.primary' underline='always' sx={{ overflowWrap: 'anywhere' }}>
+                          {image.objectURL}
+                        </MuiLink>
+                      }
+                    />
+                  </ListItem>
+                )}
               </>
             )}
           </List>
         </Grid>
-        {/* color panel */}
-        {colorUrl && (
+        {(loadingPalette || palette.length > 0) && (
           <Grid item xs={12} md={6} lg={4} xl={3}>
-            {/* <Color src={colorUrl} crossOrigin='Anonymous' format='hex'>
-              {({ data, loading, error }) => {
-                if (loading) return <Loading />
-                return (
-                  <>
-                    
-                    <Typography style={{ color: data, backgroundColor: data }}>
-                      <br />
-                      <strong>{data}</strong>
-                    </Typography>
-                  </>
-                )
-              }}
-            </Color> */}
             <Box sx={{ maxWidth: 375, minWidth: '300px' }}>
-              {/* <Typography>Predominant colors:</Typography> */}
-              <Palette
-                src={colorUrl}
-                crossOrigin='Anonymous'
-                colorCount={5}
-                format='hex'
-                className='colorPanel'
-              >
-                {({ data, loading, error }) => {
-                  dispatch(addColor(data));
-
-                  if (loading) return <Loading />
-                  return (
-                    <List
-                      sx={{
-                        color: data,
-                        border: '1em solid #F1F6F9',
-                        borderRadius: '5%',
-                        height: 'auto',
-                        padding: '0',
-                        marginTop: '4em'
-                      }}
-                    >
-                      {data &&
-                        data.map(color => (
-                          <ListItem
-                            key={color}
-                            sx={{
-                              backgroundColor: color,
-                              height: 50,
-                              color: getContrastRatio(color, '#000') >= getContrastRatio(color, '#fff') ? '#000' : '#fff'
-                            }}
-                          >
-                            {color}
-                          </ListItem>
-                        ))}
-                    </List>
-                  )
-                }}
-              </Palette>
-              <Container
-                sx={{
-                  marginTop: '1em',
-                  display: 'flex',
-                  justifyContent: 'center'
-                }}
-              >
-                  <Button
-                    component={Link}
-                    to='/canvas'
-                    onClick={() => pickRef(image)}
-                    variant='outlined'
-                    sx={{
-                      color: 'black',
-                      '&:active': { textDecoration: 'underline black' }
-                    }}
-                  >
-                    Art Study!
-                  </Button>
-              </Container>
+              {loadingPalette ? <div role='status'>Loading colors…</div> : (
+                <List sx={{ border: '1em solid #F1F6F9', borderRadius: '5%', padding: 0, mt: '4em' }}>
+                  {palette.map((color, index) => (
+                    <ListItem key={index} sx={{
+                      backgroundColor: color,
+                      height: 50,
+                      color: getContrastRatio(color, '#000') >= getContrastRatio(color, '#fff') ? '#000' : '#fff'
+                    }}>
+                      {color}
+                    </ListItem>
+                  ))}
+                </List>
+              )}
             </Box>
           </Grid>
         )}

@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 test('the artwork image opens the enlargement dialog', async () => {
-  const artwork = { _id: 'pond', title: 'Pond', primaryImage: '/pond.jpg' }
+  const artwork = { _id: 'pond', title: 'Pond', primaryImage: '/pond.jpg', objectURL: 'https://example.test/pond' }
   global.fetch = jest.fn(async url => {
     if (url.endsWith('/gallery/pond')) return { json: async () => artwork }
     throw new Error('Palette service unavailable')
@@ -28,6 +28,7 @@ test('the artwork image opens the enlargement dialog', async () => {
   )
 
   expect(await screen.findByRole('heading', { name: 'Ask about this painting' })).toBeTruthy()
+  expect(screen.getByRole('link', { name: artwork.objectURL }).getAttribute('href')).toBe(artwork.objectURL)
   const trigger = await screen.findByRole('button', { name: 'Enlarge Pond' })
   expect(trigger.tagName).toBe('BUTTON')
   act(() => trigger.focus())
