@@ -330,10 +330,11 @@ export default function SingleImage ({ token }) {
             )}
           </List>
         </Grid>
-        {(loadingPalette || palette.length > 0) && (
+        {(loadingPalette || palette.length > 0 || image?._id === _id) && (
           <Grid item xs={12} md={6} lg={4} xl={3}>
-            <Box sx={{ maxWidth: 375, minWidth: '300px' }}>
-              {loadingPalette ? <div role='status'>Loading colors…</div> : (
+            <Box sx={{ maxWidth: 375, minWidth: 0 }}>
+              {loadingPalette && <div role='status'>Loading colors…</div>}
+              {!loadingPalette && palette.length > 0 && (
                 <List sx={{ border: '1em solid #F1F6F9', borderRadius: '5%', padding: 0, mt: '4em' }}>
                   {palette.map((color, index) => (
                     <ListItem key={index} sx={{
@@ -345,6 +346,9 @@ export default function SingleImage ({ token }) {
                     </ListItem>
                   ))}
                 </List>
+              )}
+              {image?._id === _id && (
+                <GalleryGuide key={_id} painting={image} palette={palette} decorOnly />
               )}
             </Box>
           </Grid>

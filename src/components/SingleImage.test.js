@@ -28,6 +28,11 @@ test('the artwork image opens the enlargement dialog', async () => {
   )
 
   expect(await screen.findByRole('heading', { name: 'Ask about this painting' })).toBeTruthy()
+  const guide = screen.getByRole('region', { name: 'Ask about this painting' })
+  const decor = screen.getByRole('region', { name: 'Use the palette at home' })
+  const decorQuestion = { name: 'How could I use these colors at home?' }
+  expect(within(guide).queryByRole('button', decorQuestion)).toBeNull()
+  expect(within(decor).getByRole('button', decorQuestion)).toBeTruthy()
   expect(screen.getByRole('link', { name: artwork.objectURL }).getAttribute('href')).toBe(artwork.objectURL)
   const trigger = await screen.findByRole('button', { name: 'Enlarge Pond' })
   expect(trigger.tagName).toBe('BUTTON')

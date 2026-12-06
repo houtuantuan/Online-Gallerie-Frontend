@@ -1,8 +1,9 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import GalleryGuide from './GalleryGuide'
 import { apiRequest } from '../utils/apiRequest'
 
 jest.mock('../utils/apiRequest')
+jest.mock('./RoomCarousel', () => require('./RoomPreview'))
 
 const colorQuestion = 'What can I notice about the colors?'
 const painting = { _id: 'pond', title: 'River Landscape', artistDisplayName: 'Rousseau' }
@@ -70,4 +71,62 @@ test.each([
     signal: expect.any(AbortSignal)
   })
   expect(await screen.findByText('The catalog describes warm colors.')).toBeTruthy()
+})
+
+test('shows structured decor colors above the answer and keeps the request palette', async () => {
+  const palette = ['#C7B58A', '#72805A', '#444A3B']
+  apiRequest.mockResolvedValueOnce({
+    room_palette: [
+      { role: 'base', hex: '#C7B58A', percentage: 60, use: 'Walls' },
+      { role: 'supporting', hex: '#72805A', percentage: 30, use: 'Rug' },
+      { role: 'accent', hex: '#444A3B', percentage: 10, use: 'Cushions' }
+    ],
+    answer: 'Use warm neutrals for the walls.',
+    sources: [{ number: 1, title: 'River Landscape', url: 'https://example.test/river' }]
+  })
+
+  render(<GalleryGuide painting={painting} palette={palette} decorOnly />)
+  const question = 'How could I use these colors at home?'
+  fireEvent.click(screen.getByRole('button', { name: question }))
+
+  expect(apiRequest).toHaveBeenLastCalledWith('/gallery/ask', {
+    method: 'POST',
+    body: { question, painting_id: painting._id, perspective: 'decor', palette },
+    signal: expect.any(AbortSignal)
+  })
+  const room = await screen.findByRole('region', { name: 'Room palette' })
+  expect(within(room).getByRole('img', {
+    name: 'Room preview with #C7B58A walls, a #72805A rug, and #444A3B cushions'
+  })).toBeTruthy()
+  expect(within(room).getAllByRole('listitem').map(item => item.textContent)).toEqual([
+    'base#C7B58A · 60%Walls',
+    'supporting#72805A · 30%Rug',
+    'accent#444A3B · 10%Cushions'
+  ])
+  const answer = screen.getByText('Use warm neutrals for the walls.')
+  expect(room.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'River Landscape' })).toBeTruthy()
+})
+
+test('keeps the text-only decor answer when no room palette is returned', async () => {
+  apiRequest.mockResolvedValueOnce({ answer: 'Use #C7B58A for the walls.', sources: [] })
+  render(<GalleryGuide painting={painting} decorOnly />)
+  fireEvent.click(screen.getByRole('button', { name: 'How could I use these colors at home?' }))
+
+  expect(await screen.findByText('#C7B58A')).toBeTruthy()
+  expect(screen.queryByRole('heading', { name: 'Room palette' })).toBeNull()
+  expect(screen.queryByRole('img', { name: /room preview/i })).toBeNull()
+})
+
+test('previews the painting colors when the decor response contains only text', async () => {
+  apiRequest.mockResolvedValueOnce({ answer: 'Try a warm wall color.', sources: [] })
+  render(<GalleryGuide painting={painting} palette={['#112233', '#445566', '#778899']} decorOnly />)
+  fireEvent.click(screen.getByRole('button', { name: 'How could I use these colors at home?' }))
+
+  const room = await screen.findByRole('region', { name: 'Room palette' })
+  expect(within(room).getByText('Example using colors from the painting')).toBeTruthy()
+  expect(within(room).getByRole('img', {
+    name: 'Room preview with #112233 walls, a #445566 rug, and #778899 cushions'
+  })).toBeTruthy()
+  expect(screen.getByText('Try a warm wall color.')).toBeTruthy()
 })
