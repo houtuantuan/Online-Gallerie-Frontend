@@ -1,5 +1,5 @@
 import GalleryGuide from './GalleryGuide'
-import { getContrastRatio } from '@mui/material/styles'
+import WebPalette from './WebPalette'
 import React from 'react'
 import { useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
@@ -9,7 +9,6 @@ import Typography from '@mui/material/Typography'
 import {
   CardActionArea,
   IconButton,
-  Grid,
   Box,
   Button,
   Divider,
@@ -245,115 +244,61 @@ export default function SingleImage ({ token }) {
         </Box>
         <Divider sx={{ mt: 3 }} />
       </Container>
-      {/* artwork details and color panel */}
-      <Grid
-        container
-        m={5}
-        rowSpacing={1}
-        columnSpacing={{ xs: 1, sm: 3, md: 6 }}
-        columns={{ xs: 4, sm: 10, md: 12, lg: 12 }}
-        sx={{
-          padding: '0 10em 0 10em',
-          display: 'flex',
-          justifyContent: 'center'
-          // border: 'solid grey'
-        }}
-      >
-        {/* artwork details */}
-        <Grid
-          item
-          xs={12}
-          md={5}
-          lg={4}
-          xl={3}
-          sx={{
-            display: 'block',
-            // border: 'solid red',
-
-            flexDirection: 'column'
-          }}
-          alignItems={{ xs: 'center', md: 'flex-end' }}
-          justifyContent={{ xs: 'center', md: 'flex-end' }}
-        >
-          <Typography
-            sx={{
-              mt: 4,
-              mb: 2,
-              borderBottom: 'solid #afafaf',
-              paddingLeft: '0.5em',
-              fontFamily: 'josefin_sans'
-            }}
-            variant='h5'
-            component='h2'
-          >
-            Artwork Details
-          </Typography>
-
-          <List>
-            {image && (
-              <>
-                <ListItem>
-                  <ListItemText primary='Title' secondary={image.title} />
-                </ListItem>
-                <ListItem>
-                  <ListItemText
-                    primary='Artist'
-                    secondary={image.artistDisplayName}
-                  />
-                </ListItem>
-                <ListItem>
-                  <ListItemText primary='Date' secondary={image.objectDate} />
-                </ListItem>
-                <ListItem>
-                  <ListItemText primary='Medium' secondary={image.medium} />
-                </ListItem>
-                <ListItem>
-                  <ListItemText
-                    primary='Dimensions'
-                    secondary={image.dimensions}
-                  />
-                </ListItem>
-
-                {/^https?:\/\//i.test(image.objectURL) && (
+      <Container maxWidth='md' sx={{ mt: 4 }}>
+        <Box sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' },
+          gap: { xs: 3, md: 5 }
+        }}>
+          <Box>
+            <Typography variant='h5' component='h2'>Artwork Details</Typography>
+            <List>
+              {image && (
+                <>
+                  <ListItem>
+                    <ListItemText primary='Title' secondary={image.title} />
+                  </ListItem>
                   <ListItem>
                     <ListItemText
-                      primary='Learn more'
-                      secondary={
-                        <MuiLink href={image.objectURL} color='text.primary' underline='always' sx={{ overflowWrap: 'anywhere' }}>
-                          {image.objectURL}
-                        </MuiLink>
-                      }
+                      primary='Artist'
+                      secondary={image.artistDisplayName}
                     />
                   </ListItem>
-                )}
-              </>
-            )}
-          </List>
-        </Grid>
-        {(loadingPalette || palette.length > 0 || image?._id === _id) && (
-          <Grid item xs={12} md={6} lg={4} xl={3}>
-            <Box sx={{ maxWidth: 375, minWidth: 0 }}>
-              {loadingPalette && <div role='status'>Loading colors…</div>}
-              {!loadingPalette && palette.length > 0 && (
-                <List sx={{ border: '1em solid #F1F6F9', borderRadius: '5%', padding: 0, mt: '4em' }}>
-                  {palette.map((color, index) => (
-                    <ListItem key={index} sx={{
-                      backgroundColor: color,
-                      height: 50,
-                      color: getContrastRatio(color, '#000') >= getContrastRatio(color, '#fff') ? '#000' : '#fff'
-                    }}>
-                      {color}
+                  <ListItem>
+                    <ListItemText primary='Date' secondary={image.objectDate} />
+                  </ListItem>
+                  <ListItem>
+                    <ListItemText primary='Medium' secondary={image.medium} />
+                  </ListItem>
+                  <ListItem>
+                    <ListItemText
+                      primary='Dimensions'
+                      secondary={image.dimensions}
+                    />
+                  </ListItem>
+
+                  {/^https?:\/\//i.test(image.objectURL) && (
+                    <ListItem>
+                      <ListItemText
+                        primary='Learn more'
+                        secondary={
+                          <MuiLink href={image.objectURL} color='text.primary' underline='always' sx={{ overflowWrap: 'anywhere' }}>
+                            {image.objectURL}
+                          </MuiLink>
+                        }
+                      />
                     </ListItem>
-                  ))}
-                </List>
+                  )}
+                </>
               )}
-              {image?._id === _id && (
-                <GalleryGuide key={_id} painting={image} palette={palette} decorOnly />
-              )}
-            </Box>
-          </Grid>
-        )}
-      </Grid>
+            </List>
+          </Box>
+          {loadingPalette && <Typography role='status'>Loading colors…</Typography>}
+          {!loadingPalette && palette.length > 0 && image?._id === _id && (
+            <WebPalette palette={palette} artwork={image} />
+          )}
+        </Box>
+      </Container>
     </Box>
   )
 }
