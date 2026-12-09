@@ -1,8 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Alert, Box, Button, Link, TextField, Typography } from '@mui/material'
+import { Link as RouterLink } from 'react-router-dom'
 import { apiRequest } from '../utils/apiRequest'
 
 const colorQuestion = 'What can I notice about the colors?'
+
+const similarQuestion = 'Find similar paintings'
 
 const suggestedQuestions = [
   colorQuestion,
@@ -63,7 +66,10 @@ export default function GalleryGuide ({ painting, palette = [] }) {
     setError('')
     try {
       const body = { question: contextPrefix + text, painting_id: painting._id }
-      if (suggestedQuestions.includes(text)) {
+      if (text === similarQuestion) {
+        body.question = text
+        body.perspective = 'similar'
+      } else if (suggestedQuestions.includes(text)) {
         body.question = text
         body.perspective = 'guide'
         const colors = palette.filter(isHexColor).slice(0, 5)
@@ -92,7 +98,7 @@ export default function GalleryGuide ({ painting, palette = [] }) {
         Ask about this painting
       </Typography>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        {suggestedQuestions.map(text => (
+        {[...suggestedQuestions, similarQuestion].map(text => (
           <Button key={text} variant='outlined' disabled={loading} onClick={() => askGallery(text)}
             sx={{ color: 'text.primary', borderColor: 'text.secondary', textTransform: 'none' }}>
             {text}
@@ -131,6 +137,24 @@ export default function GalleryGuide ({ painting, palette = [] }) {
                 index % 2 ? <strong key={index}>{renderAnswerColors(part)}</strong> : renderAnswerColors(part)
               )}
             </Typography>
+            {result.recommendations?.length > 0 && (
+              <Box component='ul' sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, minmax(0, 1fr))' }, gap: 1.5, listStyle: 'none', p: 0 }}>
+                {result.recommendations.map(item => (
+                  <Box component='li' key={item.painting_id}
+                    sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, overflow: 'hidden' }}>
+                    <Link component={RouterLink} to={`/gallery/${encodeURIComponent(item.painting_id)}`}
+                      color='inherit' sx={{ display: 'block' }}>
+                      {item.image_url && <Box component='img' src={item.image_url} alt='' loading='lazy'
+                        sx={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }} />}
+                      <Typography component='span' fontWeight={700} sx={{ display: 'block', px: 1.5, pt: 1 }}>
+                        {item.title || 'Untitled'}
+                      </Typography>
+                    </Link>
+                    <Typography variant='body2' sx={{ p: 1.5, pt: 0.5 }}>{item.reason}</Typography>
+                  </Box>
+                ))}
+              </Box>
+            )}
             {result.sources.length > 0 && (
               <>
                 <Typography component='h3' variant='subtitle1' sx={{ mt: 2 }}>Sources</Typography>

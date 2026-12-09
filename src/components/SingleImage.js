@@ -27,6 +27,7 @@ import Modal from '@mui/material/Modal'
 import ZoomInIcon from '@mui/icons-material/ZoomIn'
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import { useDispatch } from 'react-redux'
+import { toast } from 'react-toastify'
 
 
 
@@ -36,18 +37,22 @@ export default function SingleImage ({ token }) {
   const [palette, setPalette] = useState([])
   const [loadingPalette, setLoadingPalette] = useState(false)
   const [liked, setLiked] = useState(false)
+  const [favoritePending, setFavoritePending] = useState(Boolean(token))
   const dispatch = useDispatch()
   const [open, setOpen] = useState(false)
   const handleOpen = () => setOpen(true)
   const handleClose = () => setOpen(false)
 
   const handleFavorite = async () => {
+    if (!image || favoritePending) return
     if (!token) {
       window.alert('Please login first')
       return
     }
+    const nextLiked = !liked
+    setFavoritePending(true)
     try {
-      const resData = await fetch(`${process.env.REACT_APP_BLOG_API}/users/like`, {
+      const response = await fetch(`${process.env.REACT_APP_BLOG_API}/users/like`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -57,14 +62,15 @@ export default function SingleImage ({ token }) {
           paintingId: image && image._id,
           paintingUrl: image && image.primaryImageSmall,
           paintingTitle: image && image.title,
-          liked: !liked
+          liked: nextLiked
         })
       })
-      if (token) {
-        setLiked(prevState => !prevState)
-      }
-    } catch (e) {
-      // console.log(e)
+      if (!response.ok) throw new Error('Favorite update failed')
+      setLiked(nextLiked)
+    } catch {
+      toast.error('Could not update your favorites. Please try again.')
+    } finally {
+      setFavoritePending(false)
     }
   }
 
@@ -100,6 +106,8 @@ export default function SingleImage ({ token }) {
     } catch (error) {
       setLiked(false)
       // console.log(error.message)
+    } finally {
+      setFavoritePending(false)
     }
   }
 
@@ -227,7 +235,7 @@ export default function SingleImage ({ token }) {
               <IconButton aria-label='Enlarge artwork' onClick={handleOpen} disabled={!image}>
                 <ZoomInIcon />
               </IconButton>
-              <IconButton aria-label='Favorite artwork' aria-pressed={liked} onClick={handleFavorite} sx={{ color: 'black' }}>
+              <IconButton aria-label='Favorite artwork' aria-pressed={liked} disabled={!image || favoritePending} onClick={handleFavorite} sx={{ color: 'black' }}>
                 {liked ? (
                   <FavoriteIcon sx={{ color: '#ad4f39' }}></FavoriteIcon>
                 ) : (

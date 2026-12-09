@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { Provider } from 'react-redux'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { store } from '../redux/store'
@@ -41,4 +41,36 @@ test('the artwork image opens the enlargement dialog', async () => {
   fireEvent.keyDown(close, { key: 'Escape' })
   expect(screen.queryByRole('dialog')).toBeNull()
   expect(document.activeElement).toBe(trigger)
+})
+
+test('keeps the favorite unchanged on an HTTP error and updates it after a successful retry', async () => {
+  const updateFavorite = jest.fn()
+    .mockResolvedValueOnce({ ok: false, status: 500 })
+    .mockResolvedValueOnce({ ok: true, status: 204 })
+  global.fetch = jest.fn(async (url, options) => {
+    if (url.endsWith('/gallery/pond')) return { json: async () => ({ _id: 'pond', title: 'Pond' }) }
+    if (url.endsWith('/users/like/pond')) return { json: async () => [] }
+    if (url.endsWith('/users/like') && options?.method === 'POST') return updateFavorite()
+    throw new Error('Unexpected request')
+  })
+
+  render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={['/gallery/pond']}>
+        <Routes>
+          <Route path='/gallery/:_id' element={<SingleImage token='example-token' />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>
+  )
+
+  const favorite = screen.getByRole('button', { name: 'Favorite artwork' })
+  await waitFor(() => expect(favorite.disabled).toBe(false))
+  fireEvent.click(favorite)
+  await waitFor(() => expect(favorite.disabled).toBe(false))
+  expect(favorite.getAttribute('aria-pressed')).toBe('false')
+
+  fireEvent.click(favorite)
+  await waitFor(() => expect(favorite.getAttribute('aria-pressed')).toBe('true'))
+  expect(updateFavorite).toHaveBeenCalledTimes(2)
 })
